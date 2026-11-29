@@ -1,0 +1,446 @@
+{
+  "generated_at": "2026-11-29T06:00:00+09:00",
+  "source_pk": "15119388",
+  "source_title": "한국체육산업개발주식회사_온라인 강습 동영상",
+  "update_cycle": "연간",
+  "total_harvested_videos": 56,
+  "total_views_all_56": 137927,
+  "curated_count": 20,
+  "videos": [
+    {
+      "id": "VID-15119388-306",
+      "source_seq": 306,
+      "source_pk": "15119388",
+      "title": "점핑트램폴린-싹쓰리",
+      "category": "유산소·점핑",
+      "duration_min": 20,
+      "plan_b_slot": "main",
+      "intensity": "고",
+      "views": 8133,
+      "registered_date": "2022-06-29",
+      "target_condition": [
+        "우천대체",
+        "미세먼지대체"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=306&siteCg=OSC1001&sportCg=OSC2054"
+    },
+    {
+      "id": "VID-15119388-260",
+      "source_seq": 260,
+      "source_pk": "15119388",
+      "title": "수영",
+      "category": "수영·지상훈련",
+      "duration_min": 15,
+      "plan_b_slot": "main",
+      "intensity": "중",
+      "views": 7920,
+      "registered_date": "2022-06-28",
+      "target_condition": [
+        "휴관대체",
+        "혼잡회피"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=260&siteCg=OSC1001&sportCg=OSC2001"
+    },
+    {
+      "id": "VID-15119388-276",
+      "source_seq": 276,
+      "source_pk": "15119388",
+      "title": "배영 (back stroke)",
+      "category": "수영·지상훈련",
+      "duration_min": 10,
+      "plan_b_slot": "main",
+      "intensity": "중",
+      "views": 7686,
+      "registered_date": "2022-06-29",
+      "target_condition": [
+        "휴관대체"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=276&siteCg=OSC1001&sportCg=OSC2001"
+    },
+    {
+      "id": "VID-15119388-340",
+      "source_seq": 340,
+      "source_pk": "15119388",
+      "title": "접영",
+      "category": "수영·지상훈련",
+      "duration_min": 10,
+      "plan_b_slot": "main",
+      "intensity": "고",
+      "views": 6005,
+      "registered_date": "2022-06-29",
+      "target_condition": [
+        "휴관대체"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=340&siteCg=OSC1001&sportCg=OSC2001"
+    },
+    {
+      "id": "VID-15119388-262",
+      "source_seq": 262,
+      "source_pk": "15119388",
+      "title": "아쿠아로빅",
+      "category": "아쿠아·관절",
+      "duration_min": 15,
+      "plan_b_slot": "main",
+      "intensity": "저",
+      "views": 5868,
+      "registered_date": "2022-06-28",
+      "target_condition": [
+        "휴관대체",
+        "시니어"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=262&siteCg=OSC1001&sportCg=OSC2024"
+    },
+    {
+      "id": "VID-15119388-292",
+      "source_seq": 292,
+      "source_pk": "15119388",
+      "title": "점핑트램폴린",
+      "category": "유산소·점핑",
+      "duration_min": 15,
+      "plan_b_slot": "main",
+      "intensity": "고",
+      "views": 5705,
+      "registered_date": "2022-06-29",
+      "target_condition": [
+        "우천대체",
+        "휴관대체"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=292&siteCg=OSC1001&sportCg=OSC2054"
+    },
+    {
+      "id": "VID-15119388-293",
+      "source_seq": 293,
+      "source_pk": "15119388",
+      "title": "발레핏",
+      "category": "발레핏·스트레칭",
+      "duration_min": 20,
+      "plan_b_slot": "main",
+      "intensity": "중",
+      "views": 5018,
+      "registered_date": "2022-06-29",
+      "target_condition": [
+        "우천대체",
+        "미세먼지대체",
+        "혼잡회피"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=293&siteCg=OSC1001&sportCg=OSC2017"
+    },
+    {
+      "id": "VID-15119388-270",
+      "source_seq": 270,
+      "source_pk": "15119388",
+      "title": "필라테스",
+      "category": "필라테스",
+      "duration_min": 20,
+      "plan_b_slot": "main",
+      "intensity": "중",
+      "views": 5003,
+      "registered_date": "2022-06-29",
+      "target_condition": [
+        "우천대체",
+        "미세먼지대체",
+        "휴관대체",
+        "혼잡회피"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=270&siteCg=OSC1001&sportCg=OSC2003"
+    },
+    {
+      "id": "VID-15119388-261",
+      "source_seq": 261,
+      "source_pk": "15119388",
+      "title": "스피닝바이크",
+      "category": "유산소·스피닝",
+      "duration_min": 20,
+      "plan_b_slot": "main",
+      "intensity": "고",
+      "views": 4795,
+      "registered_date": "2022-06-28",
+      "target_condition": [
+        "우천대체",
+        "미세먼지대체"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=261&siteCg=OSC1001&sportCg=OSC2022"
+    },
+    {
+      "id": "VID-15119388-343",
+      "source_seq": 343,
+      "source_pk": "15119388",
+      "title": "TRX",
+      "category": "TRX",
+      "duration_min": 20,
+      "plan_b_slot": "main",
+      "intensity": "고",
+      "views": 4672,
+      "registered_date": "2022-06-29",
+      "target_condition": [
+        "우천대체",
+        "미세먼지대체",
+        "혼잡회피"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=343&siteCg=OSC1001&sportCg=OSC2010"
+    },
+    {
+      "id": "VID-15119388-256",
+      "source_seq": 256,
+      "source_pk": "15119388",
+      "title": "바디퍼스널",
+      "category": "헬스·바디체크",
+      "duration_min": 15,
+      "plan_b_slot": "main",
+      "intensity": "중",
+      "views": 4112,
+      "registered_date": "2022-06-28",
+      "target_condition": [
+        "우천대체",
+        "미세먼지대체",
+        "휴관대체"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=256&siteCg=OSC1001&sportCg=OSC2055"
+    },
+    {
+      "id": "VID-15119388-344",
+      "source_seq": 344,
+      "source_pk": "15119388",
+      "title": "헬스PT",
+      "category": "헬스·바디체크",
+      "duration_min": 20,
+      "plan_b_slot": "main",
+      "intensity": "고",
+      "views": 3810,
+      "registered_date": "2022-06-29",
+      "target_condition": [
+        "휴관대체",
+        "우천대체",
+        "혼잡회피"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=344&siteCg=OSC1001&sportCg=OSC2010"
+    },
+    {
+      "id": "VID-15119388-258",
+      "source_seq": 258,
+      "source_pk": "15119388",
+      "title": "라인댄스",
+      "category": "라인댄스",
+      "duration_min": 15,
+      "plan_b_slot": "main",
+      "intensity": "저",
+      "views": 3225,
+      "registered_date": "2022-06-28",
+      "target_condition": [
+        "우천대체",
+        "미세먼지대체",
+        "시니어"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=258&siteCg=OSC1001&sportCg=OSC2015"
+    },
+    {
+      "id": "VID-15119388-259",
+      "source_seq": 259,
+      "source_pk": "15119388",
+      "title": "벨리댄스",
+      "category": "댄스·코어",
+      "duration_min": 15,
+      "plan_b_slot": "main",
+      "intensity": "중",
+      "views": 2525,
+      "registered_date": "2022-06-28",
+      "target_condition": [
+        "우천대체",
+        "미세먼지대체"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=259&siteCg=OSC1001&sportCg=OSC2056"
+    },
+    {
+      "id": "VID-15119388-272",
+      "source_seq": 272,
+      "source_pk": "15119388",
+      "title": "기구필라테스",
+      "category": "필라테스",
+      "duration_min": 15,
+      "plan_b_slot": "main",
+      "intensity": "중",
+      "views": 2278,
+      "registered_date": "2022-06-29",
+      "target_condition": [
+        "휴관대체",
+        "미세먼지대체"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=272&siteCg=OSC1001&sportCg=OSC2003"
+    },
+    {
+      "id": "VID-15119388-304",
+      "source_seq": 304,
+      "source_pk": "15119388",
+      "title": "My Kind of PRESENT! (Easy Beginner)",
+      "category": "라인댄스",
+      "duration_min": 5,
+      "plan_b_slot": "warmup",
+      "intensity": "저",
+      "views": 1142,
+      "registered_date": "2022-06-29",
+      "target_condition": [
+        "우천대체",
+        "미세먼지대체",
+        "시니어"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=304&siteCg=OSC1001&sportCg=OSC2015"
+    },
+    {
+      "id": "VID-15119388-268",
+      "source_seq": 268,
+      "source_pk": "15119388",
+      "title": "헬스테라피",
+      "category": "스트레칭·테라피",
+      "duration_min": 5,
+      "plan_b_slot": "cooldown",
+      "intensity": "저",
+      "views": 952,
+      "registered_date": "2022-06-29",
+      "target_condition": [
+        "우천대체",
+        "미세먼지대체",
+        "휴관대체",
+        "시니어"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=268&siteCg=OSC1001&sportCg=OSC2010"
+    },
+    {
+      "id": "VID-15119388-232",
+      "source_seq": 232,
+      "source_pk": "15119388",
+      "title": "올공씨의 집콕생활은 어떨까",
+      "category": "시니어·홈트",
+      "duration_min": 5,
+      "plan_b_slot": "cooldown",
+      "intensity": "저",
+      "views": 894,
+      "registered_date": "2022-06-28",
+      "target_condition": [
+        "시니어",
+        "우천대체",
+        "미세먼지대체",
+        "휴관대체"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=232&siteCg=OSC1001&sportCg=OSC2004"
+    },
+    {
+      "id": "VID-15119388-240",
+      "source_seq": 240,
+      "source_pk": "15119388",
+      "title": "니들이 욜드(young old)를 알아",
+      "category": "시니어·홈트",
+      "duration_min": 5,
+      "plan_b_slot": "warmup",
+      "intensity": "저",
+      "views": 866,
+      "registered_date": "2022-06-28",
+      "target_condition": [
+        "시니어",
+        "우천대체",
+        "미세먼지대체",
+        "휴관대체"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=240&siteCg=OSC1001&sportCg=OSC2034"
+    },
+    {
+      "id": "VID-15119388-244",
+      "source_seq": 244,
+      "source_pk": "15119388",
+      "title": "프리다이빙 영상",
+      "category": "프리다이빙",
+      "duration_min": 10,
+      "plan_b_slot": "cooldown",
+      "intensity": "저",
+      "views": 247,
+      "registered_date": "2022-06-28",
+      "target_condition": [
+        "휴관대체",
+        "미세먼지대체"
+      ],
+      "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=244&siteCg=OSC1001&sportCg=OSC2001"
+    }
+  ],
+  "routines_30min": [
+    {
+      "id": "PLANB-WEATHER",
+      "name": "우천·미세먼지 야외대체 30분 전신 홈트",
+      "trigger": "rain_dust",
+      "total_min": 30,
+      "kcal_est": 215,
+      "steps": [
+        {
+          "phase": "워밍업",
+          "duration_min": 5,
+          "video_id": "VID-15119388-304",
+          "coach_tip": "리듬 스텝으로 관절 가동성 확보 (심박수 100~115bpm)"
+        },
+        {
+          "phase": "메인 강습",
+          "duration_min": 20,
+          "video_id": "VID-15119388-270",
+          "coach_tip": "코어 안정화·체형교정 중심 매트 필라테스 (무층간소음)"
+        },
+        {
+          "phase": "쿨다운",
+          "duration_min": 5,
+          "video_id": "VID-15119388-268",
+          "coach_tip": "헬스테라피 호흡 이완 및 하체·어깨 스트레칭"
+        }
+      ]
+    },
+    {
+      "id": "PLANB-POOL-CLOSURE",
+      "name": "수영장 휴관·점검 대체 30분 지상 코어 루틴",
+      "trigger": "pool_maintenance",
+      "total_min": 30,
+      "kcal_est": 240,
+      "steps": [
+        {
+          "phase": "워밍업",
+          "duration_min": 5,
+          "video_id": "VID-15119388-240",
+          "coach_tip": "어깨 회전근개 가동성 풀기 및 동적 스트레칭"
+        },
+        {
+          "phase": "메인 강습",
+          "duration_min": 20,
+          "video_id": "VID-15119388-343",
+          "coach_tip": "수영 추진력 유지를 위한 TRX·코어 저항 트레이닝"
+        },
+        {
+          "phase": "쿨다운",
+          "duration_min": 5,
+          "video_id": "VID-15119388-244",
+          "coach_tip": "프리다이빙 호흡법 기반 폐활량·심박 안정 정리"
+        }
+      ]
+    },
+    {
+      "id": "PLANB-SENIOR",
+      "name": "시니어 관절안심 저강도 30분 집콕 활력 루틴",
+      "trigger": "senior",
+      "total_min": 30,
+      "kcal_est": 145,
+      "steps": [
+        {
+          "phase": "워밍업",
+          "duration_min": 5,
+          "video_id": "VID-15119388-240",
+          "coach_tip": "의자 지지대 활용 무릎·발목 부드러운 관절 풀기"
+        },
+        {
+          "phase": "메인 강습",
+          "duration_min": 20,
+          "video_id": "VID-15119388-258",
+          "coach_tip": "즐거운 음악과 함께하는 저충격 라인댄스 유산소"
+        },
+        {
+          "phase": "쿨다운",
+          "duration_min": 5,
+          "video_id": "VID-15119388-232",
+          "coach_tip": "집콕 전신 이완 체조 및 수분 보충 마무리"
+        }
+      ]
+    }
+  ]
+}

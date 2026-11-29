@@ -1,0 +1,4652 @@
+{
+  "generated_at": "2026-11-29T06:00:00+09:00",
+  "index_name_ko": "통계적 예상 혼잡 지수",
+  "index_name_en": "Demand Congestion Index (DCI)",
+  "transparency_disclaimer": "본 지수는 실시간 출입센서 측정값이 아니라, 기관 공공데이터(월별 이용추세·시간대별 개설 강좌 정원 밀집도)와 기상·미세먼지 실내유입 가중치를 결합 산출한 통계적 예상 혼잡 지수입니다. 향후 기관의 「실시간 게이트 혼잡도·강좌 잔여석 Open API」 추가 개방 시 실측 보정 모델로 즉시 고도화되도록 설계되었습니다.",
+  "formula": {
+    "expression": "(월별·일일 이용 추세 지수 × 0.45) + (시간대별 개설 강좌×정원 밀집도 × 0.40) + (기상·미세먼지 실내유입 가중치 × 0.15)",
+    "weights": {
+      "utilization_trend": 0.45,
+      "course_capacity_density": 0.4,
+      "weather_inflow": 0.15
+    },
+    "thresholds": {
+      "여유": "<48",
+      "보통": "48~67.9",
+      "혼잡": "68~81.9",
+      "매우혼잡": ">=82"
+    }
+  },
+  "source_pks": [
+    "15133891",
+    "15059122",
+    "15110953",
+    "15101610",
+    "15114776",
+    "15118652"
+  ],
+  "tennis_yearly_verified": [
+    {
+      "year": 2021,
+      "monthly_members": 8146,
+      "daily_visitors": 180593,
+      "total": 188739
+    },
+    {
+      "year": 2022,
+      "monthly_members": 7369,
+      "daily_visitors": 294816,
+      "total": 302185
+    },
+    {
+      "year": 2023,
+      "monthly_members": 6382,
+      "daily_visitors": 280500,
+      "total": 286882
+    },
+    {
+      "year": 2024,
+      "monthly_members": 7970,
+      "daily_visitors": 227140,
+      "total": 235110
+    },
+    {
+      "year": 2025,
+      "monthly_members": 8450,
+      "daily_visitors": 237868,
+      "total": 246318
+    }
+  ],
+  "monthly_series": [
+    {
+      "month": 1,
+      "label": "1월",
+      "olympic_tennis": 26709,
+      "olympic_tennis_members": 665,
+      "olympic_tennis_daily": 26044,
+      "olympic_sports": 40810,
+      "olympic_pool": 54496,
+      "bundang": 48972,
+      "ilsan": 52788,
+      "olpark_soccer": 9656
+    },
+    {
+      "month": 2,
+      "label": "2월",
+      "olympic_tennis": 28706,
+      "olympic_tennis_members": 678,
+      "olympic_tennis_daily": 28028,
+      "olympic_sports": 39270,
+      "olympic_pool": 52400,
+      "bundang": 47124,
+      "ilsan": 50796,
+      "olpark_soccer": 10508
+    },
+    {
+      "month": 3,
+      "label": "3월",
+      "olympic_tennis": 29419,
+      "olympic_tennis_members": 683,
+      "olympic_tennis_daily": 28736,
+      "olympic_sports": 40425,
+      "olympic_pool": 53448,
+      "bundang": 48510,
+      "ilsan": 52290,
+      "olpark_soccer": 15336
+    },
+    {
+      "month": 4,
+      "label": "4월",
+      "olympic_tennis": 17745,
+      "olympic_tennis_members": 725,
+      "olympic_tennis_daily": 17020,
+      "olympic_sports": 38885,
+      "olympic_pool": 52924,
+      "bundang": 46662,
+      "ilsan": 50298,
+      "olpark_soccer": 16756
+    },
+    {
+      "month": 5,
+      "label": "5월",
+      "olympic_tennis": 23115,
+      "olympic_tennis_members": 735,
+      "olympic_tennis_daily": 22380,
+      "olympic_sports": 38115,
+      "olympic_pool": 55020,
+      "bundang": 45738,
+      "ilsan": 49302,
+      "olpark_soccer": 17608
+    },
+    {
+      "month": 6,
+      "label": "6월",
+      "olympic_tennis": 27492,
+      "olympic_tennis_members": 736,
+      "olympic_tennis_daily": 26756,
+      "olympic_sports": 40040,
+      "olympic_pool": 58688,
+      "bundang": 48048,
+      "ilsan": 51792,
+      "olpark_soccer": 16188
+    },
+    {
+      "month": 7,
+      "label": "7월",
+      "olympic_tennis": 19093,
+      "olympic_tennis_members": 717,
+      "olympic_tennis_daily": 18376,
+      "olympic_sports": 44275,
+      "olympic_pool": 64976,
+      "bundang": 53130,
+      "ilsan": 57270,
+      "olpark_soccer": 12212
+    },
+    {
+      "month": 8,
+      "label": "8월",
+      "olympic_tennis": 15458,
+      "olympic_tennis_members": 726,
+      "olympic_tennis_daily": 14732,
+      "olympic_sports": 43505,
+      "olympic_pool": 63404,
+      "bundang": 52206,
+      "ilsan": 56274,
+      "olpark_soccer": 10792
+    },
+    {
+      "month": 9,
+      "label": "9월",
+      "olympic_tennis": 10043,
+      "olympic_tennis_members": 727,
+      "olympic_tennis_daily": 9316,
+      "olympic_sports": 36960,
+      "olympic_pool": 51352,
+      "bundang": 44352,
+      "ilsan": 47808,
+      "olpark_soccer": 15904
+    },
+    {
+      "month": 10,
+      "label": "10월",
+      "olympic_tennis": 11565,
+      "olympic_tennis_members": 665,
+      "olympic_tennis_daily": 10900,
+      "olympic_sports": 38500,
+      "olympic_pool": 50828,
+      "bundang": 46200,
+      "ilsan": 49800,
+      "olpark_soccer": 17040
+    },
+    {
+      "month": 11,
+      "label": "11월",
+      "olympic_tennis": 17154,
+      "olympic_tennis_members": 674,
+      "olympic_tennis_daily": 16480,
+      "olympic_sports": 39270,
+      "olympic_pool": 50304,
+      "bundang": 47124,
+      "ilsan": 50796,
+      "olpark_soccer": 14910
+    },
+    {
+      "month": 12,
+      "label": "12월",
+      "olympic_tennis": 19819,
+      "olympic_tennis_members": 719,
+      "olympic_tennis_daily": 19100,
+      "olympic_sports": 37730,
+      "olympic_pool": 49256,
+      "bundang": 45276,
+      "ilsan": 48804,
+      "olpark_soccer": 11076
+    }
+  ],
+  "hourly_congestion": {
+    "normal": {
+      "olympic_sports": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 53.2,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 62.0,
+            "course_density_score": 46.3,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 28,
+          "active_capacity_sum": 472
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 54.2,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 70.0,
+            "course_density_score": 39.8,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 26,
+          "active_capacity_sum": 405
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 50.3,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 66.0,
+            "course_density_score": 34.6,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 27,
+          "active_capacity_sum": 352
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 69.9,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 63.4,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 46,
+          "active_capacity_sum": 645
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 86.3,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 88.0,
+            "course_density_score": 100.0,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 57,
+          "active_capacity_sum": 1018
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 78.7,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 80.0,
+            "course_density_score": 89.8,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 55,
+          "active_capacity_sum": 914
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 50.2,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 44.0,
+            "course_density_score": 59.1,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 52,
+          "active_capacity_sum": 601
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 46.3,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 38.0,
+            "course_density_score": 56.1,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 42,
+          "active_capacity_sum": 571
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 51.2,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 42.0,
+            "course_density_score": 63.9,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 53,
+          "active_capacity_sum": 650
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 55.4,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 50.0,
+            "course_density_score": 65.4,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 52,
+          "active_capacity_sum": 666
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 66.2,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 64.0,
+            "course_density_score": 76.7,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 56,
+          "active_capacity_sum": 780
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 64.6,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 72.0,
+            "course_density_score": 63.7,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 53,
+          "active_capacity_sum": 648
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 59.4,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 37.0,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 31,
+          "active_capacity_sum": 376
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 81.7,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 94.0,
+            "course_density_score": 81.7,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 55,
+          "active_capacity_sum": 831
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 77.2,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 90.0,
+            "course_density_score": 74.9,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 50,
+          "active_capacity_sum": 762
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 49.2,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 68.0,
+            "course_density_score": 29.6,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 24,
+          "active_capacity_sum": 302
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 28.4,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 32.0,
+            "course_density_score": 18.0,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 7
+        }
+      ],
+      "olympic_pool": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 63.7,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 62.0,
+            "course_density_score": 72.5,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 19,
+          "active_capacity_sum": 768
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 72.2,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 70.0,
+            "course_density_score": 85.0,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 24,
+          "active_capacity_sum": 901
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 43.6,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 66.0,
+            "course_density_score": 18.0,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 7,
+          "active_capacity_sum": 74
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 84.6,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 100.0,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 33,
+          "active_capacity_sum": 1060
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 86.1,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 88.0,
+            "course_density_score": 99.3,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 34,
+          "active_capacity_sum": 1053
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 81.0,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 80.0,
+            "course_density_score": 95.5,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 30,
+          "active_capacity_sum": 1012
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 37.0,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 44.0,
+            "course_density_score": 26.1,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 5,
+          "active_capacity_sum": 276
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 41.2,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 38.0,
+            "course_density_score": 43.5,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 9,
+          "active_capacity_sum": 461
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 52.3,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 42.0,
+            "course_density_score": 66.6,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 14,
+          "active_capacity_sum": 706
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 45.8,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 50.0,
+            "course_density_score": 41.4,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 10,
+          "active_capacity_sum": 439
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 61.6,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 64.0,
+            "course_density_score": 65.2,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 21,
+          "active_capacity_sum": 691
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 67.2,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 72.0,
+            "course_density_score": 70.2,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 23,
+          "active_capacity_sum": 744
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 59.8,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 38.1,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 12,
+          "active_capacity_sum": 404
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 76.1,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 94.0,
+            "course_density_score": 67.7,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 29,
+          "active_capacity_sum": 717
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 83.3,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 90.0,
+            "course_density_score": 90.1,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 34,
+          "active_capacity_sum": 955
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 70.9,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 68.0,
+            "course_density_score": 83.9,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 25,
+          "active_capacity_sum": 889
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 28.4,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 32.0,
+            "course_density_score": 18.0,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 6
+        }
+      ],
+      "olympic_tennis": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 56.1,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 54.0,
+            "course_density_score": 56.9,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 81,
+          "active_capacity_sum": 99
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 70.4,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 68.0,
+            "course_density_score": 76.9,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 90,
+          "active_capacity_sum": 132
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 73.6,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 74.0,
+            "course_density_score": 78.2,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 84,
+          "active_capacity_sum": 123
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 77.9,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 82.0,
+            "course_density_score": 80.0,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 71,
+          "active_capacity_sum": 112
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 80.9,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 86.0,
+            "course_density_score": 82.9,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 72,
+          "active_capacity_sum": 114
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 71.6,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 72.0,
+            "course_density_score": 75.6,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 71,
+          "active_capacity_sum": 112
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 51.2,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 46.0,
+            "course_density_score": 53.7,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 54,
+          "active_capacity_sum": 93
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 47.4,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 42.0,
+            "course_density_score": 48.8,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 50,
+          "active_capacity_sum": 85
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 56.5,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 50.0,
+            "course_density_score": 62.5,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 62,
+          "active_capacity_sum": 106
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 64.4,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 62.0,
+            "course_density_score": 68.7,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 68,
+          "active_capacity_sum": 108
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 72.4,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 74.0,
+            "course_density_score": 75.3,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 68,
+          "active_capacity_sum": 108
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 78.2,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 82.0,
+            "course_density_score": 80.7,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 70,
+          "active_capacity_sum": 111
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 79.8,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 88.0,
+            "course_density_score": 77.9,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 77,
+          "active_capacity_sum": 93
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 82.6,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 92.0,
+            "course_density_score": 80.5,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 75,
+          "active_capacity_sum": 91
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 75.9,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 72.7,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 68,
+          "active_capacity_sum": 81
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 46.5,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 58.0,
+            "course_density_score": 28.6,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 24.2,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 24.0,
+            "course_density_score": 11.0,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        }
+      ],
+      "olpark_soccer": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 43.8,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 54.0,
+            "course_density_score": 26.2,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 54.6,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 68.0,
+            "course_density_score": 37.5,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 60.3,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 74.0,
+            "course_density_score": 45.0,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 70.0,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 82.0,
+            "course_density_score": 60.2,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 15
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 73.8,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 86.0,
+            "course_density_score": 65.2,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 16
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 64.3,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 72.0,
+            "course_density_score": 57.2,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 15
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 43.0,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 46.0,
+            "course_density_score": 33.2,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 15
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 39.4,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 42.0,
+            "course_density_score": 28.8,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 15
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 46.6,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 50.0,
+            "course_density_score": 37.8,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 15
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 62.0,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 62.0,
+            "course_density_score": 62.7,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 3,
+          "active_capacity_sum": 46
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 72.0,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 74.0,
+            "course_density_score": 74.2,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 3,
+          "active_capacity_sum": 45
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 80.5,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 82.0,
+            "course_density_score": 86.5,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 4,
+          "active_capacity_sum": 60
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 82.5,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 88.0,
+            "course_density_score": 84.8,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 3,
+          "active_capacity_sum": 45
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 83.6,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 92.0,
+            "course_density_score": 83.0,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 2,
+          "active_capacity_sum": 30
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 72.6,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 64.5,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 51.3,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 58.0,
+            "course_density_score": 40.5,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 25.2,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 24.0,
+            "course_density_score": 13.5,
+            "weather_inflow_weight": 60.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        }
+      ],
+      "bundang": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 45.5,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 62.0,
+            "course_density_score": 27.0,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 17,
+          "active_capacity_sum": 508
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 49.8,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 70.0,
+            "course_density_score": 28.9,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 18,
+          "active_capacity_sum": 544
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 47.5,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 66.0,
+            "course_density_score": 27.7,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 17,
+          "active_capacity_sum": 521
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 80.7,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 90.4,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 101,
+          "active_capacity_sum": 1700
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 86.3,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 88.0,
+            "course_density_score": 100.0,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 114,
+          "active_capacity_sum": 1881
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 80.7,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 80.0,
+            "course_density_score": 94.8,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 109,
+          "active_capacity_sum": 1784
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 57.9,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 44.0,
+            "course_density_score": 78.3,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 91,
+          "active_capacity_sum": 1473
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 49.2,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 38.0,
+            "course_density_score": 63.4,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 77,
+          "active_capacity_sum": 1193
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 52.5,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 42.0,
+            "course_density_score": 67.1,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 82,
+          "active_capacity_sum": 1263
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 56.4,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 50.0,
+            "course_density_score": 67.8,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 82,
+          "active_capacity_sum": 1275
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 65.0,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 64.0,
+            "course_density_score": 73.6,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 97,
+          "active_capacity_sum": 1386
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 66.5,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 72.0,
+            "course_density_score": 68.5,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 92,
+          "active_capacity_sum": 1288
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 68.7,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 60.4,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 69,
+          "active_capacity_sum": 1137
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 62.1,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 94.0,
+            "course_density_score": 32.7,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 20,
+          "active_capacity_sum": 614
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 60.3,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 90.0,
+            "course_density_score": 32.6,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 20,
+          "active_capacity_sum": 613
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 50.4,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 68.0,
+            "course_density_score": 32.6,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 21,
+          "active_capacity_sum": 613
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 28.4,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 32.0,
+            "course_density_score": 18.0,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 4
+        }
+      ],
+      "ilsan": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 50.8,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 62.0,
+            "course_density_score": 40.4,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 36,
+          "active_capacity_sum": 546
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 54.9,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 70.0,
+            "course_density_score": 41.5,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 37,
+          "active_capacity_sum": 561
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 55.1,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 66.0,
+            "course_density_score": 46.6,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 34,
+          "active_capacity_sum": 630
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 78.0,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 83.6,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 70,
+          "active_capacity_sum": 1131
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 86.3,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 88.0,
+            "course_density_score": 100.0,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 75,
+          "active_capacity_sum": 1352
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 80.5,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 80.0,
+            "course_density_score": 94.4,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 72,
+          "active_capacity_sum": 1276
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 49.2,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 44.0,
+            "course_density_score": 56.5,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 47,
+          "active_capacity_sum": 764
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 44.7,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 38.0,
+            "course_density_score": 52.1,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 42,
+          "active_capacity_sum": 705
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 50.1,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 42.0,
+            "course_density_score": 61.1,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 50,
+          "active_capacity_sum": 826
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 52.7,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 50.0,
+            "course_density_score": 58.6,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 51,
+          "active_capacity_sum": 792
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 61.4,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 64.0,
+            "course_density_score": 64.7,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 60,
+          "active_capacity_sum": 875
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 64.8,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 72.0,
+            "course_density_score": 64.1,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 64,
+          "active_capacity_sum": 867
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 69.9,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 63.3,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 50,
+          "active_capacity_sum": 856
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 75.2,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 94.0,
+            "course_density_score": 65.4,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 55,
+          "active_capacity_sum": 884
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 75.3,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 90.0,
+            "course_density_score": 70.1,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 57,
+          "active_capacity_sum": 947
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 62.0,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 68.0,
+            "course_density_score": 61.5,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 48,
+          "active_capacity_sum": 832
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 28.4,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 32.0,
+            "course_density_score": 18.0,
+            "weather_inflow_weight": 45.0
+          },
+          "active_courses_count": 3,
+          "active_capacity_sum": 6
+        }
+      ]
+    },
+    "rain_dust": {
+      "olympic_sports": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 63.0,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 69.4,
+            "course_density_score": 46.3,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 28,
+          "active_capacity_sum": 472
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 64.4,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 78.4,
+            "course_density_score": 39.8,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 26,
+          "active_capacity_sum": 405
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 60.3,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 73.9,
+            "course_density_score": 34.6,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 27,
+          "active_capacity_sum": 352
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 80.9,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 94.1,
+            "course_density_score": 63.4,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 46,
+          "active_capacity_sum": 645
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 97.6,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 98.6,
+            "course_density_score": 100.0,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 57,
+          "active_capacity_sum": 1018
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 89.4,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 89.6,
+            "course_density_score": 89.8,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 55,
+          "active_capacity_sum": 914
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 59.0,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 49.3,
+            "course_density_score": 59.1,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 52,
+          "active_capacity_sum": 601
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 54.8,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 42.6,
+            "course_density_score": 56.1,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 42,
+          "active_capacity_sum": 571
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 59.9,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 47.0,
+            "course_density_score": 63.9,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 53,
+          "active_capacity_sum": 650
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 64.6,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 56.0,
+            "course_density_score": 65.4,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 52,
+          "active_capacity_sum": 666
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 76.1,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 71.7,
+            "course_density_score": 76.7,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 56,
+          "active_capacity_sum": 780
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 75.0,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 80.6,
+            "course_density_score": 63.7,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 53,
+          "active_capacity_sum": 648
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 70.3,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 94.1,
+            "course_density_score": 37.0,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 31,
+          "active_capacity_sum": 376
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 90.9,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 100.0,
+            "course_density_score": 81.7,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 55,
+          "active_capacity_sum": 831
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 88.2,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 100.0,
+            "course_density_score": 74.9,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 50,
+          "active_capacity_sum": 762
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 59.3,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 76.2,
+            "course_density_score": 29.6,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 24,
+          "active_capacity_sum": 302
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 36.5,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 35.8,
+            "course_density_score": 18.0,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 7
+        }
+      ],
+      "olympic_pool": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 73.4,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 69.4,
+            "course_density_score": 72.5,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 19,
+          "active_capacity_sum": 768
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 82.5,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 78.4,
+            "course_density_score": 85.0,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 24,
+          "active_capacity_sum": 901
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 53.7,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 73.9,
+            "course_density_score": 18.0,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 7,
+          "active_capacity_sum": 74
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 95.5,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 94.1,
+            "course_density_score": 100.0,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 33,
+          "active_capacity_sum": 1060
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 97.3,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 98.6,
+            "course_density_score": 99.3,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 34,
+          "active_capacity_sum": 1053
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 91.7,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 89.6,
+            "course_density_score": 95.5,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 30,
+          "active_capacity_sum": 1012
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 45.8,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 49.3,
+            "course_density_score": 26.1,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 5,
+          "active_capacity_sum": 276
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 49.8,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 42.6,
+            "course_density_score": 43.5,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 9,
+          "active_capacity_sum": 461
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 61.0,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 47.0,
+            "course_density_score": 66.6,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 14,
+          "active_capacity_sum": 706
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 55.0,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 56.0,
+            "course_density_score": 41.4,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 10,
+          "active_capacity_sum": 439
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 71.5,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 71.7,
+            "course_density_score": 65.2,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 21,
+          "active_capacity_sum": 691
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 77.5,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 80.6,
+            "course_density_score": 70.2,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 23,
+          "active_capacity_sum": 744
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 70.8,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 94.1,
+            "course_density_score": 38.1,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 12,
+          "active_capacity_sum": 404
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 85.3,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 100.0,
+            "course_density_score": 67.7,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 29,
+          "active_capacity_sum": 717
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 94.2,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 100.0,
+            "course_density_score": 90.1,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 34,
+          "active_capacity_sum": 955
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 81.0,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 76.2,
+            "course_density_score": 83.9,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 25,
+          "active_capacity_sum": 889
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 36.5,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 35.8,
+            "course_density_score": 18.0,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 6
+        }
+      ],
+      "olympic_tennis": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 33.1,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 18.9,
+            "course_density_score": 56.9,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 81,
+          "active_capacity_sum": 99
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 43.3,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 23.8,
+            "course_density_score": 76.9,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 90,
+          "active_capacity_sum": 132
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 44.7,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 25.9,
+            "course_density_score": 78.2,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 84,
+          "active_capacity_sum": 123
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 46.7,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 28.7,
+            "course_density_score": 80.0,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 71,
+          "active_capacity_sum": 112
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 48.5,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 30.1,
+            "course_density_score": 82.9,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 72,
+          "active_capacity_sum": 114
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 43.4,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 25.2,
+            "course_density_score": 75.6,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 71,
+          "active_capacity_sum": 112
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 30.5,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 16.1,
+            "course_density_score": 53.7,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 54,
+          "active_capacity_sum": 93
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 27.9,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 14.7,
+            "course_density_score": 48.8,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 50,
+          "active_capacity_sum": 85
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 34.7,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 17.5,
+            "course_density_score": 62.5,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 62,
+          "active_capacity_sum": 106
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 39.0,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 21.7,
+            "course_density_score": 68.7,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 68,
+          "active_capacity_sum": 108
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 43.6,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 25.9,
+            "course_density_score": 75.3,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 68,
+          "active_capacity_sum": 108
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 47.0,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 28.7,
+            "course_density_score": 80.7,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 70,
+          "active_capacity_sum": 111
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 46.8,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 30.8,
+            "course_density_score": 77.9,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 77,
+          "active_capacity_sum": 93
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 48.5,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 32.2,
+            "course_density_score": 80.5,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 75,
+          "active_capacity_sum": 91
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 44.1,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 29.4,
+            "course_density_score": 72.7,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 68,
+          "active_capacity_sum": 81
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 22.4,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 20.3,
+            "course_density_score": 28.6,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 10.0,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 8.4,
+            "course_density_score": 11.0,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        }
+      ],
+      "olpark_soccer": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 20.8,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 18.9,
+            "course_density_score": 26.2,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 27.5,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 23.8,
+            "course_density_score": 37.5,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 31.5,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 25.9,
+            "course_density_score": 45.0,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 38.8,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 28.7,
+            "course_density_score": 60.2,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 15
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 41.4,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 30.1,
+            "course_density_score": 65.2,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 16
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 36.0,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 25.2,
+            "course_density_score": 57.2,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 15
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 22.3,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 16.1,
+            "course_density_score": 33.2,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 15
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 19.9,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 14.7,
+            "course_density_score": 28.8,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 15
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 24.8,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 17.5,
+            "course_density_score": 37.8,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 15
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 36.6,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 21.7,
+            "course_density_score": 62.7,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 3,
+          "active_capacity_sum": 46
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 43.1,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 25.9,
+            "course_density_score": 74.2,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 3,
+          "active_capacity_sum": 45
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 49.3,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 28.7,
+            "course_density_score": 86.5,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 4,
+          "active_capacity_sum": 60
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 49.6,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 30.8,
+            "course_density_score": 84.8,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 3,
+          "active_capacity_sum": 45
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 49.5,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 32.2,
+            "course_density_score": 83.0,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 2,
+          "active_capacity_sum": 30
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 40.8,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 29.4,
+            "course_density_score": 64.5,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 27.1,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 20.3,
+            "course_density_score": 40.5,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 11.0,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 8.4,
+            "course_density_score": 13.5,
+            "weather_inflow_weight": 12.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        }
+      ],
+      "bundang": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 55.2,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 69.4,
+            "course_density_score": 27.0,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 17,
+          "active_capacity_sum": 508
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 60.0,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 78.4,
+            "course_density_score": 28.9,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 18,
+          "active_capacity_sum": 544
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 57.5,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 73.9,
+            "course_density_score": 27.7,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 17,
+          "active_capacity_sum": 521
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 91.7,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 94.1,
+            "course_density_score": 90.4,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 101,
+          "active_capacity_sum": 1700
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 97.6,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 98.6,
+            "course_density_score": 100.0,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 114,
+          "active_capacity_sum": 1881
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 91.4,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 89.6,
+            "course_density_score": 94.8,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 109,
+          "active_capacity_sum": 1784
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 66.7,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 49.3,
+            "course_density_score": 78.3,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 91,
+          "active_capacity_sum": 1473
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 57.7,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 42.6,
+            "course_density_score": 63.4,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 77,
+          "active_capacity_sum": 1193
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 61.2,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 47.0,
+            "course_density_score": 67.1,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 82,
+          "active_capacity_sum": 1263
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 65.5,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 56.0,
+            "course_density_score": 67.8,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 82,
+          "active_capacity_sum": 1275
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 74.9,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 71.7,
+            "course_density_score": 73.6,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 97,
+          "active_capacity_sum": 1386
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 76.9,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 80.6,
+            "course_density_score": 68.5,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 92,
+          "active_capacity_sum": 1288
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 79.7,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 94.1,
+            "course_density_score": 60.4,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 69,
+          "active_capacity_sum": 1137
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 71.3,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 100.0,
+            "course_density_score": 32.7,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 20,
+          "active_capacity_sum": 614
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 71.2,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 100.0,
+            "course_density_score": 32.6,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 20,
+          "active_capacity_sum": 613
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 60.5,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 76.2,
+            "course_density_score": 32.6,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 21,
+          "active_capacity_sum": 613
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 36.5,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 35.8,
+            "course_density_score": 18.0,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 4
+        }
+      ],
+      "ilsan": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 60.6,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 69.4,
+            "course_density_score": 40.4,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 36,
+          "active_capacity_sum": 546
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 65.1,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 78.4,
+            "course_density_score": 41.5,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 37,
+          "active_capacity_sum": 561
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 65.1,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 73.9,
+            "course_density_score": 46.6,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 34,
+          "active_capacity_sum": 630
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 89.0,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 94.1,
+            "course_density_score": 83.6,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 70,
+          "active_capacity_sum": 1131
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 97.6,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 98.6,
+            "course_density_score": 100.0,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 75,
+          "active_capacity_sum": 1352
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 91.3,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 89.6,
+            "course_density_score": 94.4,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 72,
+          "active_capacity_sum": 1276
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 58.0,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 49.3,
+            "course_density_score": 56.5,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 47,
+          "active_capacity_sum": 764
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 53.2,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 42.6,
+            "course_density_score": 52.1,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 42,
+          "active_capacity_sum": 705
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 58.8,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 47.0,
+            "course_density_score": 61.1,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 50,
+          "active_capacity_sum": 826
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 61.8,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 56.0,
+            "course_density_score": 58.6,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 51,
+          "active_capacity_sum": 792
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 71.3,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 71.7,
+            "course_density_score": 64.7,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 60,
+          "active_capacity_sum": 875
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 75.1,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 80.6,
+            "course_density_score": 64.1,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 64,
+          "active_capacity_sum": 867
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 80.9,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 94.1,
+            "course_density_score": 63.3,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 50,
+          "active_capacity_sum": 856
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 84.4,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 100.0,
+            "course_density_score": 65.4,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 55,
+          "active_capacity_sum": 884
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 86.2,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 100.0,
+            "course_density_score": 70.1,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 57,
+          "active_capacity_sum": 947
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 72.1,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 76.2,
+            "course_density_score": 61.5,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 48,
+          "active_capacity_sum": 832
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 36.5,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 35.8,
+            "course_density_score": 18.0,
+            "weather_inflow_weight": 88.0
+          },
+          "active_courses_count": 3,
+          "active_capacity_sum": 6
+        }
+      ]
+    },
+    "pool_maintenance": {
+      "olympic_sports": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 53.6,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 62.0,
+            "course_density_score": 46.3,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 28,
+          "active_capacity_sum": 472
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 54.6,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 70.0,
+            "course_density_score": 39.8,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 26,
+          "active_capacity_sum": 405
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 50.7,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 66.0,
+            "course_density_score": 34.6,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 27,
+          "active_capacity_sum": 352
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 78.6,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 92.4,
+            "course_density_score": 63.4,
+            "weather_inflow_weight": 78.0
+          },
+          "active_courses_count": 46,
+          "active_capacity_sum": 645
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 95.3,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 96.8,
+            "course_density_score": 100.0,
+            "weather_inflow_weight": 78.0
+          },
+          "active_courses_count": 57,
+          "active_capacity_sum": 1018
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 87.2,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 88.0,
+            "course_density_score": 89.8,
+            "weather_inflow_weight": 78.0
+          },
+          "active_courses_count": 55,
+          "active_capacity_sum": 914
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 57.1,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 48.4,
+            "course_density_score": 59.1,
+            "weather_inflow_weight": 78.0
+          },
+          "active_courses_count": 52,
+          "active_capacity_sum": 601
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 53.0,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 41.8,
+            "course_density_score": 56.1,
+            "weather_inflow_weight": 78.0
+          },
+          "active_courses_count": 42,
+          "active_capacity_sum": 571
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 58.1,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 46.2,
+            "course_density_score": 63.9,
+            "weather_inflow_weight": 78.0
+          },
+          "active_courses_count": 53,
+          "active_capacity_sum": 650
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 62.6,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 55.0,
+            "course_density_score": 65.4,
+            "weather_inflow_weight": 78.0
+          },
+          "active_courses_count": 52,
+          "active_capacity_sum": 666
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 74.1,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 70.4,
+            "course_density_score": 76.7,
+            "weather_inflow_weight": 78.0
+          },
+          "active_courses_count": 56,
+          "active_capacity_sum": 780
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 72.8,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 79.2,
+            "course_density_score": 63.7,
+            "weather_inflow_weight": 78.0
+          },
+          "active_courses_count": 53,
+          "active_capacity_sum": 648
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 68.1,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 92.4,
+            "course_density_score": 37.0,
+            "weather_inflow_weight": 78.0
+          },
+          "active_courses_count": 31,
+          "active_capacity_sum": 376
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 82.2,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 94.0,
+            "course_density_score": 81.7,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 55,
+          "active_capacity_sum": 831
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 77.7,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 90.0,
+            "course_density_score": 74.9,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 50,
+          "active_capacity_sum": 762
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 49.6,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 68.0,
+            "course_density_score": 29.6,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 24,
+          "active_capacity_sum": 302
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 28.8,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 32.0,
+            "course_density_score": 18.0,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 7
+        }
+      ],
+      "olympic_pool": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 64.1,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 62.0,
+            "course_density_score": 72.5,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 19,
+          "active_capacity_sum": 768
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 72.7,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 70.0,
+            "course_density_score": 85.0,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 24,
+          "active_capacity_sum": 901
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 44.1,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 66.0,
+            "course_density_score": 18.0,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 7,
+          "active_capacity_sum": 74
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 0.0,
+          "level": "휴관",
+          "closed": true,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 100.0,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 33,
+          "active_capacity_sum": 1060
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 0.0,
+          "level": "휴관",
+          "closed": true,
+          "components": {
+            "trend_score": 88.0,
+            "course_density_score": 99.3,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 34,
+          "active_capacity_sum": 1053
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 0.0,
+          "level": "휴관",
+          "closed": true,
+          "components": {
+            "trend_score": 80.0,
+            "course_density_score": 95.5,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 30,
+          "active_capacity_sum": 1012
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 0.0,
+          "level": "휴관",
+          "closed": true,
+          "components": {
+            "trend_score": 44.0,
+            "course_density_score": 26.1,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 5,
+          "active_capacity_sum": 276
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 0.0,
+          "level": "휴관",
+          "closed": true,
+          "components": {
+            "trend_score": 38.0,
+            "course_density_score": 43.5,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 9,
+          "active_capacity_sum": 461
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 0.0,
+          "level": "휴관",
+          "closed": true,
+          "components": {
+            "trend_score": 42.0,
+            "course_density_score": 66.6,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 14,
+          "active_capacity_sum": 706
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 0.0,
+          "level": "휴관",
+          "closed": true,
+          "components": {
+            "trend_score": 50.0,
+            "course_density_score": 41.4,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 10,
+          "active_capacity_sum": 439
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 0.0,
+          "level": "휴관",
+          "closed": true,
+          "components": {
+            "trend_score": 64.0,
+            "course_density_score": 65.2,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 21,
+          "active_capacity_sum": 691
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 0.0,
+          "level": "휴관",
+          "closed": true,
+          "components": {
+            "trend_score": 72.0,
+            "course_density_score": 70.2,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 23,
+          "active_capacity_sum": 744
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 0.0,
+          "level": "휴관",
+          "closed": true,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 38.1,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 12,
+          "active_capacity_sum": 404
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 76.6,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 94.0,
+            "course_density_score": 67.7,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 29,
+          "active_capacity_sum": 717
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 83.7,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 90.0,
+            "course_density_score": 90.1,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 34,
+          "active_capacity_sum": 955
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 71.4,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 68.0,
+            "course_density_score": 83.9,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 25,
+          "active_capacity_sum": 889
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 28.8,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 32.0,
+            "course_density_score": 18.0,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 6
+        }
+      ],
+      "olympic_tennis": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 55.3,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 54.0,
+            "course_density_score": 56.9,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 81,
+          "active_capacity_sum": 99
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 69.6,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 68.0,
+            "course_density_score": 76.9,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 90,
+          "active_capacity_sum": 132
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 72.8,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 74.0,
+            "course_density_score": 78.2,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 84,
+          "active_capacity_sum": 123
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 77.2,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 82.0,
+            "course_density_score": 80.0,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 71,
+          "active_capacity_sum": 112
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 80.1,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 86.0,
+            "course_density_score": 82.9,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 72,
+          "active_capacity_sum": 114
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 70.9,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 72.0,
+            "course_density_score": 75.6,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 71,
+          "active_capacity_sum": 112
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 50.4,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 46.0,
+            "course_density_score": 53.7,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 54,
+          "active_capacity_sum": 93
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 46.7,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 42.0,
+            "course_density_score": 48.8,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 50,
+          "active_capacity_sum": 85
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 55.8,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 50.0,
+            "course_density_score": 62.5,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 62,
+          "active_capacity_sum": 106
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 63.6,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 62.0,
+            "course_density_score": 68.7,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 68,
+          "active_capacity_sum": 108
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 71.7,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 74.0,
+            "course_density_score": 75.3,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 68,
+          "active_capacity_sum": 108
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 77.4,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 82.0,
+            "course_density_score": 80.7,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 70,
+          "active_capacity_sum": 111
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 79.0,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 88.0,
+            "course_density_score": 77.9,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 77,
+          "active_capacity_sum": 93
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 81.8,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 92.0,
+            "course_density_score": 80.5,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 75,
+          "active_capacity_sum": 91
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 75.1,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 72.7,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 68,
+          "active_capacity_sum": 81
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 45.8,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 58.0,
+            "course_density_score": 28.6,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 23.5,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 24.0,
+            "course_density_score": 11.0,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        }
+      ],
+      "olpark_soccer": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 43.0,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 54.0,
+            "course_density_score": 26.2,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 53.9,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 68.0,
+            "course_density_score": 37.5,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 59.6,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 74.0,
+            "course_density_score": 45.0,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 69.2,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 82.0,
+            "course_density_score": 60.2,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 15
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 73.0,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 86.0,
+            "course_density_score": 65.2,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 16
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 63.5,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 72.0,
+            "course_density_score": 57.2,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 15
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 42.2,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 46.0,
+            "course_density_score": 33.2,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 15
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 38.7,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 42.0,
+            "course_density_score": 28.8,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 15
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 45.9,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 50.0,
+            "course_density_score": 37.8,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 15
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 61.2,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 62.0,
+            "course_density_score": 62.7,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 3,
+          "active_capacity_sum": 46
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 71.2,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 74.0,
+            "course_density_score": 74.2,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 3,
+          "active_capacity_sum": 45
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 79.8,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 82.0,
+            "course_density_score": 86.5,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 4,
+          "active_capacity_sum": 60
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 81.8,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 88.0,
+            "course_density_score": 84.8,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 3,
+          "active_capacity_sum": 45
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 82.8,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 92.0,
+            "course_density_score": 83.0,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 2,
+          "active_capacity_sum": 30
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 71.9,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 64.5,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 50.5,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 58.0,
+            "course_density_score": 40.5,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 24.5,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 24.0,
+            "course_density_score": 13.5,
+            "weather_inflow_weight": 55.0
+          },
+          "active_courses_count": 0,
+          "active_capacity_sum": 0
+        }
+      ],
+      "bundang": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 45.9,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 62.0,
+            "course_density_score": 27.0,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 17,
+          "active_capacity_sum": 508
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 50.3,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 70.0,
+            "course_density_score": 28.9,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 18,
+          "active_capacity_sum": 544
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 48.0,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 66.0,
+            "course_density_score": 27.7,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 17,
+          "active_capacity_sum": 521
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 81.2,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 90.4,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 101,
+          "active_capacity_sum": 1700
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 86.8,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 88.0,
+            "course_density_score": 100.0,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 114,
+          "active_capacity_sum": 1881
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 81.1,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 80.0,
+            "course_density_score": 94.8,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 109,
+          "active_capacity_sum": 1784
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 58.3,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 44.0,
+            "course_density_score": 78.3,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 91,
+          "active_capacity_sum": 1473
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 49.7,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 38.0,
+            "course_density_score": 63.4,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 77,
+          "active_capacity_sum": 1193
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 52.9,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 42.0,
+            "course_density_score": 67.1,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 82,
+          "active_capacity_sum": 1263
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 56.8,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 50.0,
+            "course_density_score": 67.8,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 82,
+          "active_capacity_sum": 1275
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 65.4,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 64.0,
+            "course_density_score": 73.6,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 97,
+          "active_capacity_sum": 1386
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 67.0,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 72.0,
+            "course_density_score": 68.5,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 92,
+          "active_capacity_sum": 1288
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 69.2,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 60.4,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 69,
+          "active_capacity_sum": 1137
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 62.6,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 94.0,
+            "course_density_score": 32.7,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 20,
+          "active_capacity_sum": 614
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 60.7,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 90.0,
+            "course_density_score": 32.6,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 20,
+          "active_capacity_sum": 613
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 50.8,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 68.0,
+            "course_density_score": 32.6,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 21,
+          "active_capacity_sum": 613
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 28.8,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 32.0,
+            "course_density_score": 18.0,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 1,
+          "active_capacity_sum": 4
+        }
+      ],
+      "ilsan": [
+        {
+          "hour": 6,
+          "label": "06:00",
+          "dci_score": 51.3,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 62.0,
+            "course_density_score": 40.4,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 36,
+          "active_capacity_sum": 546
+        },
+        {
+          "hour": 7,
+          "label": "07:00",
+          "dci_score": 55.3,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 70.0,
+            "course_density_score": 41.5,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 37,
+          "active_capacity_sum": 561
+        },
+        {
+          "hour": 8,
+          "label": "08:00",
+          "dci_score": 55.5,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 66.0,
+            "course_density_score": 46.6,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 34,
+          "active_capacity_sum": 630
+        },
+        {
+          "hour": 9,
+          "label": "09:00",
+          "dci_score": 78.4,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 83.6,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 70,
+          "active_capacity_sum": 1131
+        },
+        {
+          "hour": 10,
+          "label": "10:00",
+          "dci_score": 86.8,
+          "level": "매우혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 88.0,
+            "course_density_score": 100.0,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 75,
+          "active_capacity_sum": 1352
+        },
+        {
+          "hour": 11,
+          "label": "11:00",
+          "dci_score": 81.0,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 80.0,
+            "course_density_score": 94.4,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 72,
+          "active_capacity_sum": 1276
+        },
+        {
+          "hour": 12,
+          "label": "12:00",
+          "dci_score": 49.6,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 44.0,
+            "course_density_score": 56.5,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 47,
+          "active_capacity_sum": 764
+        },
+        {
+          "hour": 13,
+          "label": "13:00",
+          "dci_score": 45.1,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 38.0,
+            "course_density_score": 52.1,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 42,
+          "active_capacity_sum": 705
+        },
+        {
+          "hour": 14,
+          "label": "14:00",
+          "dci_score": 50.5,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 42.0,
+            "course_density_score": 61.1,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 50,
+          "active_capacity_sum": 826
+        },
+        {
+          "hour": 15,
+          "label": "15:00",
+          "dci_score": 53.1,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 50.0,
+            "course_density_score": 58.6,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 51,
+          "active_capacity_sum": 792
+        },
+        {
+          "hour": 16,
+          "label": "16:00",
+          "dci_score": 61.9,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 64.0,
+            "course_density_score": 64.7,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 60,
+          "active_capacity_sum": 875
+        },
+        {
+          "hour": 17,
+          "label": "17:00",
+          "dci_score": 65.2,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 72.0,
+            "course_density_score": 64.1,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 64,
+          "active_capacity_sum": 867
+        },
+        {
+          "hour": 18,
+          "label": "18:00",
+          "dci_score": 70.3,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 84.0,
+            "course_density_score": 63.3,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 50,
+          "active_capacity_sum": 856
+        },
+        {
+          "hour": 19,
+          "label": "19:00",
+          "dci_score": 75.7,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 94.0,
+            "course_density_score": 65.4,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 55,
+          "active_capacity_sum": 884
+        },
+        {
+          "hour": 20,
+          "label": "20:00",
+          "dci_score": 75.7,
+          "level": "혼잡",
+          "closed": false,
+          "components": {
+            "trend_score": 90.0,
+            "course_density_score": 70.1,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 57,
+          "active_capacity_sum": 947
+        },
+        {
+          "hour": 21,
+          "label": "21:00",
+          "dci_score": 62.4,
+          "level": "보통",
+          "closed": false,
+          "components": {
+            "trend_score": 68.0,
+            "course_density_score": 61.5,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 48,
+          "active_capacity_sum": 832
+        },
+        {
+          "hour": 22,
+          "label": "22:00",
+          "dci_score": 28.8,
+          "level": "여유",
+          "closed": false,
+          "components": {
+            "trend_score": 32.0,
+            "course_density_score": 18.0,
+            "weather_inflow_weight": 48.0
+          },
+          "active_courses_count": 3,
+          "active_capacity_sum": 6
+        }
+      ]
+    }
+  },
+  "golden_times": {
+    "normal": [
+      {
+        "center_id": "olympic_pool",
+        "center_name": "올림픽수영장",
+        "region": "송파",
+        "hour": 12,
+        "time_range": "12:00~13:00",
+        "dci_score": 37.0,
+        "level": "여유",
+        "reason": "개설 강좌 정원 밀집도(26점) 및 이용 추세(44점)가 일중 최저 구간으로 대기 없는 쾌적 이용 가능"
+      },
+      {
+        "center_id": "olpark_soccer",
+        "center_name": "올팍축구장",
+        "region": "송파",
+        "hour": 13,
+        "time_range": "13:00~14:00",
+        "dci_score": 39.4,
+        "level": "여유",
+        "reason": "개설 강좌 정원 밀집도(29점) 및 이용 추세(42점)가 일중 최저 구간으로 대기 없는 쾌적 이용 가능"
+      },
+      {
+        "center_id": "ilsan",
+        "center_name": "일산올림픽스포츠센터",
+        "region": "일산",
+        "hour": 13,
+        "time_range": "13:00~14:00",
+        "dci_score": 44.7,
+        "level": "여유",
+        "reason": "개설 강좌 정원 밀집도(52점) 및 이용 추세(38점)가 일중 최저 구간으로 대기 없는 쾌적 이용 가능"
+      }
+    ],
+    "rain_dust": [
+      {
+        "center_id": "olympic_pool",
+        "center_name": "올림픽수영장",
+        "region": "송파",
+        "hour": 12,
+        "time_range": "12:00~13:00",
+        "dci_score": 45.8,
+        "level": "여유",
+        "reason": "개설 강좌 정원 밀집도(26점) 및 이용 추세(49점)가 일중 최저 구간으로 대기 없는 쾌적 이용 가능"
+      },
+      {
+        "center_id": "ilsan",
+        "center_name": "일산올림픽스포츠센터",
+        "region": "일산",
+        "hour": 13,
+        "time_range": "13:00~14:00",
+        "dci_score": 53.2,
+        "level": "보통",
+        "reason": "개설 강좌 정원 밀집도(52점) 및 이용 추세(43점)가 일중 최저 구간으로 대기 없는 쾌적 이용 가능"
+      },
+      {
+        "center_id": "olympic_sports",
+        "center_name": "올림픽스포츠센터",
+        "region": "송파",
+        "hour": 13,
+        "time_range": "13:00~14:00",
+        "dci_score": 54.8,
+        "level": "보통",
+        "reason": "개설 강좌 정원 밀집도(56점) 및 이용 추세(43점)가 일중 최저 구간으로 대기 없는 쾌적 이용 가능"
+      }
+    ],
+    "pool_maintenance": [
+      {
+        "center_id": "olpark_soccer",
+        "center_name": "올팍축구장",
+        "region": "송파",
+        "hour": 13,
+        "time_range": "13:00~14:00",
+        "dci_score": 38.7,
+        "level": "여유",
+        "reason": "개설 강좌 정원 밀집도(29점) 및 이용 추세(42점)가 일중 최저 구간으로 대기 없는 쾌적 이용 가능"
+      },
+      {
+        "center_id": "olympic_pool",
+        "center_name": "올림픽수영장",
+        "region": "송파",
+        "hour": 8,
+        "time_range": "08:00~09:00",
+        "dci_score": 44.1,
+        "level": "여유",
+        "reason": "개설 강좌 정원 밀집도(18점) 및 이용 추세(66점)가 일중 최저 구간으로 대기 없는 쾌적 이용 가능"
+      },
+      {
+        "center_id": "ilsan",
+        "center_name": "일산올림픽스포츠센터",
+        "region": "일산",
+        "hour": 13,
+        "time_range": "13:00~14:00",
+        "dci_score": 45.1,
+        "level": "여유",
+        "reason": "개설 강좌 정원 밀집도(52점) 및 이용 추세(38점)가 일중 최저 구간으로 대기 없는 쾌적 이용 가능"
+      }
+    ]
+  },
+  "future_api_proposal": [
+    {
+      "id": "PROP-API-01",
+      "name": "시간대별 스포츠시설 입장 게이트 혼잡도 Open API",
+      "target": "5대 거점 스포츠센터 출입 게이트(RFID/바코드) 익명 집계",
+      "upgrade_impact": "통계적 예상 혼잡 지수(DCI)를 실시간 실측 보정 모델(MAPE < 8%)로 즉시 전환"
+    },
+    {
+      "id": "PROP-API-02",
+      "name": "강좌별 실시간 잔여석·대기인원 Open API",
+      "target": "KSPO&CO 온라인 수강신청(spm) 연동",
+      "upgrade_impact": "정원 기반 마감 위험 추정을 실시간 잔여석 기반 원클릭 신청 추천으로 고도화"
+    },
+    {
+      "id": "PROP-API-03",
+      "name": "수영장 수질·실내공기질 정기 점검 결과 Open API",
+      "target": "올림픽수영장·분당·일산 수영장 수질(잔류염소·탁도·pH) 점검표",
+      "upgrade_impact": "공지 텍스트 감지를 넘어 사전 예방적 수질 안심 배지 및 자동 Plan B 연동"
+    }
+  ]
+}

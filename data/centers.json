@@ -1,0 +1,531 @@
+{
+  "generated_at": "2026-11-29T06:00:00+09:00",
+  "catalog_note": "공고문 기준 개방 공공데이터 57종(2026년 11월 포털 실측 58종)",
+  "total_facilities": 6,
+  "regions": [
+    "송파",
+    "분당",
+    "일산"
+  ],
+  "centers": [
+    {
+      "id": "olympic_sports",
+      "name": "올림픽스포츠센터",
+      "short_name": "올림픽스포츠",
+      "region": "송파",
+      "region_full": "서울특별시 송파구",
+      "address": "(05540) 서울특별시 송파구 올림픽로 424(방이동) 올림픽체조경기장 내",
+      "phone": "02-2180-3772~3",
+      "facility_type": "실내",
+      "indoor": true,
+      "coordinates": {
+        "lat": 37.5191,
+        "lng": 127.1274,
+        "svg_x": 57,
+        "svg_y": 54
+      },
+      "operating_hours": "평일 06:00~22:00 / 토·일 06:00~18:00 (첫째·셋째 일요일 휴관)",
+      "sports": [
+        "SNPE(바른자세운동)",
+        "검도",
+        "골프",
+        "농구",
+        "당구",
+        "댄스로빅",
+        "댄스스포츠",
+        "라인댄스",
+        "로드사이클",
+        "배드민턴",
+        "실내승마교실",
+        "요가",
+        "줌바댄스",
+        "탁구",
+        "필라테스",
+        "헬스"
+      ],
+      "dataset_pks": [
+        "15110953",
+        "15056513",
+        "15098997",
+        "15147992",
+        "15144839",
+        "15059122"
+      ],
+      "summary_stats": {
+        "active_courses": 278,
+        "sports_count": 16,
+        "avg_fee_krw": 110076,
+        "total_capacity": 5636,
+        "portal_notice_count": 792,
+        "highlight": "체조경기장 내 종합 생활체육 거점 (16종목·반기 갱신)"
+      },
+      "weather_air_scenarios": {
+        "normal": {
+          "temp_c": 11.4,
+          "feels_like_c": 9.8,
+          "rain_prob_pct": 10,
+          "pm25": 12,
+          "pm25_grade": "좋음",
+          "status": "원활",
+          "status_code": "good",
+          "outdoor_ok": true,
+          "summary": "쾌적한 실내 운영 · 낮 12~15시 골든타임 여유"
+        },
+        "rain_dust": {
+          "temp_c": 8.2,
+          "feels_like_c": 5.4,
+          "rain_prob_pct": 85,
+          "pm25": 68,
+          "pm25_grade": "나쁨",
+          "status": "주의",
+          "status_code": "warn",
+          "outdoor_ok": false,
+          "summary": "야외 이용객 실내 유입 증가 · 비피크/홈트 병행 권장"
+        },
+        "pool_maintenance": {
+          "temp_c": 11.4,
+          "feels_like_c": 9.8,
+          "rain_prob_pct": 10,
+          "pm25": 12,
+          "pm25_grade": "좋음",
+          "status": "보통",
+          "status_code": "moderate",
+          "outdoor_ok": true,
+          "summary": "수영장 휴관 대체 수요 유입 · 헬스·탁구 정상 운영"
+        }
+      }
+    },
+    {
+      "id": "olympic_pool",
+      "name": "올림픽수영장",
+      "short_name": "올림픽수영장",
+      "region": "송파",
+      "region_full": "서울특별시 송파구",
+      "address": "(05540) 서울특별시 송파구 올림픽로 424(방이동) 올림픽공원 내 올림픽수영장",
+      "phone": "02-2180-3743~4",
+      "facility_type": "실내",
+      "indoor": true,
+      "coordinates": {
+        "lat": 37.517,
+        "lng": 127.126,
+        "svg_x": 51,
+        "svg_y": 62
+      },
+      "operating_hours": "평일 06:00~22:00 / 토·일 06:00~18:00 (첫째·셋째 일요일 휴관)",
+      "sports": [
+        "TRX서스펜션",
+        "TRX요가",
+        "가요교실",
+        "댄스스포츠",
+        "라인댄스",
+        "러닝크루",
+        "바디컨트롤",
+        "발레핏",
+        "벨리댄스",
+        "복합프로그램",
+        "서킷핏",
+        "소마라인댄스",
+        "수구",
+        "수영",
+        "수영 지상훈련반",
+        "스피닝바이크",
+        "아쿠아로빅",
+        "아쿠아워킹&조깅",
+        "아티스틱 스위밍",
+        "점핑트램폴린",
+        "필라테스",
+        "헬스",
+        "헬스PT"
+      ],
+      "dataset_pks": [
+        "15101610",
+        "15059528",
+        "15098997",
+        "15147992",
+        "15119388",
+        "15059122"
+      ],
+      "summary_stats": {
+        "active_courses": 296,
+        "sports_count": 23,
+        "avg_fee_krw": 85864,
+        "total_capacity": 11330,
+        "portal_notice_count": 1888,
+        "highlight": "50m 국제규격 경영풀 + 23개 복합 피트니스 종목 (공지 1,888건)"
+      },
+      "weather_air_scenarios": {
+        "normal": {
+          "temp_c": 11.4,
+          "feels_like_c": 9.8,
+          "rain_prob_pct": 10,
+          "pm25": 12,
+          "pm25_grade": "좋음",
+          "status": "보통",
+          "status_code": "moderate",
+          "outdoor_ok": true,
+          "summary": "전 레인 정상 운영 · 북2문 차량통제 확인(남2문 우회)"
+        },
+        "rain_dust": {
+          "temp_c": 8.2,
+          "feels_like_c": 5.4,
+          "rain_prob_pct": 85,
+          "pm25": 68,
+          "pm25_grade": "나쁨",
+          "status": "주의",
+          "status_code": "warn",
+          "outdoor_ok": false,
+          "summary": "우천 실내수요 급증 · 19~21시 혼잡 예상(홈트 추천)"
+        },
+        "pool_maintenance": {
+          "temp_c": 11.4,
+          "feels_like_c": 9.8,
+          "rain_prob_pct": 10,
+          "pm25": 12,
+          "pm25_grade": "좋음",
+          "status": "휴관",
+          "status_code": "closed",
+          "outdoor_ok": false,
+          "summary": "09~18시 경영풀 수질 정밀점검 휴관 → 즉시 Plan B 전환!"
+        }
+      }
+    },
+    {
+      "id": "olympic_tennis",
+      "name": "올림픽테니스장",
+      "short_name": "올림픽테니스장",
+      "region": "송파",
+      "region_full": "서울특별시 송파구",
+      "address": "(05540) 서울특별시 송파구 올림픽로 424(방이동) 실내테니스장 내",
+      "phone": "02-2180-3778",
+      "facility_type": "실외·실내겸용",
+      "indoor": false,
+      "coordinates": {
+        "lat": 37.5162,
+        "lng": 127.1292,
+        "svg_x": 65,
+        "svg_y": 62
+      },
+      "operating_hours": "매일 06:00~22:00 (실외 16면·실내 4면 / 우천 시 실외 통제)",
+      "sports": [
+        "테니스",
+        "실내테니스",
+        "주니어테니스"
+      ],
+      "dataset_pks": [
+        "15133891",
+        "15110953",
+        "15147992",
+        "15056513"
+      ],
+      "summary_stats": {
+        "active_courses": 1051,
+        "sports_count": 3,
+        "avg_fee_krw": 181163,
+        "total_capacity": 1368,
+        "verified_2025_visitors": 246318,
+        "highlight": "2025년 실측 이용객 246,318명 (월회원 8,450 + 일일입장 237,868)"
+      },
+      "weather_air_scenarios": {
+        "normal": {
+          "temp_c": 11.4,
+          "feels_like_c": 9.8,
+          "rain_prob_pct": 10,
+          "pm25": 12,
+          "pm25_grade": "좋음",
+          "status": "원활",
+          "status_code": "good",
+          "outdoor_ok": true,
+          "summary": "야외 테니스 최적 기상 · 실외 16면 정상 개방"
+        },
+        "rain_dust": {
+          "temp_c": 8.2,
+          "feels_like_c": 5.4,
+          "rain_prob_pct": 85,
+          "pm25": 68,
+          "pm25_grade": "나쁨",
+          "status": "휴관",
+          "status_code": "closed",
+          "outdoor_ok": false,
+          "summary": "강수·PM2.5 나쁨 → 실외 코트 통제 · Plan B 실내/홈트 전환!"
+        },
+        "pool_maintenance": {
+          "temp_c": 11.4,
+          "feels_like_c": 9.8,
+          "rain_prob_pct": 10,
+          "pm25": 12,
+          "pm25_grade": "좋음",
+          "status": "원활",
+          "status_code": "good",
+          "outdoor_ok": true,
+          "summary": "정상 운영 · 야외 코트 쾌적"
+        }
+      }
+    },
+    {
+      "id": "olpark_soccer",
+      "name": "올팍축구장",
+      "short_name": "올팍축구장",
+      "region": "송파",
+      "region_full": "서울특별시 송파구",
+      "address": "(05540) 서울특별시 송파구 올림픽로 424(방이동) 벨로드롬",
+      "phone": "02-2180-3786~7",
+      "facility_type": "실외",
+      "indoor": false,
+      "coordinates": {
+        "lat": 37.5177,
+        "lng": 127.1225,
+        "svg_x": 45,
+        "svg_y": 54
+      },
+      "operating_hours": "매일 06:00~22:00 (인조잔디 축구장·풋살장·유소년 축구교실)",
+      "sports": [
+        "실내축구",
+        "유소년축구",
+        "풋살대관",
+        "성인축구교실"
+      ],
+      "dataset_pks": [
+        "15057697",
+        "15110953",
+        "15144839"
+      ],
+      "summary_stats": {
+        "active_courses": 18,
+        "sports_count": 4,
+        "avg_fee_krw": 46667,
+        "total_capacity": 272,
+        "portal_notice_count": 219,
+        "highlight": "벨로드롬 인조잔디 축구·풋살 거점 (기상연계 실내전환 지원)"
+      },
+      "weather_air_scenarios": {
+        "normal": {
+          "temp_c": 11.4,
+          "feels_like_c": 9.8,
+          "rain_prob_pct": 10,
+          "pm25": 12,
+          "pm25_grade": "좋음",
+          "status": "원활",
+          "status_code": "good",
+          "outdoor_ok": true,
+          "summary": "인조잔디 정상 대관 · 유소년 축구교실 쾌적"
+        },
+        "rain_dust": {
+          "temp_c": 8.2,
+          "feels_like_c": 5.4,
+          "rain_prob_pct": 85,
+          "pm25": 68,
+          "pm25_grade": "나쁨",
+          "status": "휴관",
+          "status_code": "closed",
+          "outdoor_ok": false,
+          "summary": "우천·미세먼지 나쁨 → 야외 잔디 통제 · 실내축구/홈트 전환!"
+        },
+        "pool_maintenance": {
+          "temp_c": 11.4,
+          "feels_like_c": 9.8,
+          "rain_prob_pct": 10,
+          "pm25": 12,
+          "pm25_grade": "좋음",
+          "status": "원활",
+          "status_code": "good",
+          "outdoor_ok": true,
+          "summary": "정상 운영 중"
+        }
+      }
+    },
+    {
+      "id": "bundang",
+      "name": "분당올림픽스포츠센터",
+      "short_name": "분당센터",
+      "region": "분당",
+      "region_full": "경기도 성남시 분당구",
+      "address": "(13588) 경기도 성남시 분당구 중앙공원로 35 분당올림픽스포츠센터",
+      "phone": "031-708-7481",
+      "facility_type": "실내",
+      "indoor": true,
+      "coordinates": {
+        "lat": 37.3766,
+        "lng": 127.1257,
+        "svg_x": 68,
+        "svg_y": 84
+      },
+      "operating_hours": "평일 06:00~22:00 / 토·일 06:00~18:00 (둘째·넷째 일요일 휴관)",
+      "sports": [
+        "검도",
+        "골프",
+        "농구",
+        "다이어트 댄스",
+        "댄스로빅",
+        "댄스스포츠",
+        "댄스핏",
+        "라인댄스",
+        "매쉬업다이어트",
+        "발레",
+        "발레 핏",
+        "방송댄스",
+        "배드민턴",
+        "성장스트레칭",
+        "수영",
+        "스케이트",
+        "스피닝바이크",
+        "아쿠아로빅",
+        "아쿠아워킹",
+        "어드밴스드힛",
+        "에어로빅",
+        "요가",
+        "줌바댄스",
+        "탁구",
+        "필라테스",
+        "헬스"
+      ],
+      "dataset_pks": [
+        "15118652",
+        "15059479",
+        "15098997",
+        "15147992",
+        "15059122"
+      ],
+      "summary_stats": {
+        "active_courses": 359,
+        "sports_count": 26,
+        "avg_fee_krw": 82412,
+        "total_capacity": 8973,
+        "portal_notice_count": 1949,
+        "highlight": "경기 남부 거점 · 실내 빙상장(스케이트)+수영+26종목 (공지 1,949건)"
+      },
+      "weather_air_scenarios": {
+        "normal": {
+          "temp_c": 10.9,
+          "feels_like_c": 9.2,
+          "rain_prob_pct": 10,
+          "pm25": 13,
+          "pm25_grade": "좋음",
+          "status": "원활",
+          "status_code": "good",
+          "outdoor_ok": true,
+          "summary": "전 시설 정상 운영 · 12월 10시 수영 신기초반 신설"
+        },
+        "rain_dust": {
+          "temp_c": 7.8,
+          "feels_like_c": 5.1,
+          "rain_prob_pct": 80,
+          "pm25": 64,
+          "pm25_grade": "나쁨",
+          "status": "보통",
+          "status_code": "moderate",
+          "outdoor_ok": false,
+          "summary": "실내 빙상장·수영장 정상 운영 · 오후 13~15시 여유"
+        },
+        "pool_maintenance": {
+          "temp_c": 10.9,
+          "feels_like_c": 9.2,
+          "rain_prob_pct": 10,
+          "pm25": 13,
+          "pm25_grade": "좋음",
+          "status": "원활",
+          "status_code": "good",
+          "outdoor_ok": true,
+          "summary": "정상 운영 (올림픽수영장 점검과 무관)"
+        }
+      }
+    },
+    {
+      "id": "ilsan",
+      "name": "일산올림픽스포츠센터",
+      "short_name": "일산센터",
+      "region": "일산",
+      "region_full": "경기도 고양시 일산동구",
+      "address": "(10414) 경기도 고양시 일산동구 중앙로 1182(801번지) 일산올림픽스포츠센터",
+      "phone": "031-900-1780",
+      "facility_type": "실내",
+      "indoor": true,
+      "coordinates": {
+        "lat": 37.6552,
+        "lng": 126.7745,
+        "svg_x": 20,
+        "svg_y": 24
+      },
+      "operating_hours": "평일 06:00~22:00 / 토·일 06:00~18:00 (둘째·넷째 일요일 휴관)",
+      "sports": [
+        "SNPE바른자세 척추운동",
+        "TRX밸런스 트레이닝",
+        "검도",
+        "골프",
+        "기구필라테스",
+        "농구",
+        "다이어트 댄스",
+        "다이어트 스텝",
+        "라인댄스",
+        "바디펌프",
+        "바른자세 모델워킹",
+        "발레 핏",
+        "배드민턴",
+        "복합프로그램",
+        "수영",
+        "스쿼시",
+        "아쿠아로빅",
+        "아쿠아워킹",
+        "아쿠아테크",
+        "에어로빅",
+        "요가",
+        "재즈댄스",
+        "줌바댄스",
+        "탁구",
+        "트렘폴린",
+        "필라테스",
+        "헬스",
+        "훌라댄스"
+      ],
+      "dataset_pks": [
+        "15114776",
+        "15059219",
+        "15098997",
+        "15147992",
+        "15059122"
+      ],
+      "summary_stats": {
+        "active_courses": 455,
+        "sports_count": 28,
+        "avg_fee_krw": 87043,
+        "total_capacity": 8952,
+        "portal_notice_count": 1086,
+        "highlight": "경기 서북부 최대 28종목 · 18,036행 최다 강좌 이력 (스쿼시·기구필라테스 강점)"
+      },
+      "weather_air_scenarios": {
+        "normal": {
+          "temp_c": 10.2,
+          "feels_like_c": 8.4,
+          "rain_prob_pct": 15,
+          "pm25": 14,
+          "pm25_grade": "좋음",
+          "status": "원활",
+          "status_code": "good",
+          "outdoor_ok": true,
+          "summary": "전 종목 정상 · 21시 수영 기초 정원 2배 확대(15→30명)"
+        },
+        "rain_dust": {
+          "temp_c": 7.1,
+          "feels_like_c": 4.2,
+          "rain_prob_pct": 85,
+          "pm25": 72,
+          "pm25_grade": "나쁨",
+          "status": "주의",
+          "status_code": "warn",
+          "outdoor_ok": false,
+          "summary": "초미세먼지 나쁨 · 실내 스쿼시·기구필라테스/홈트 권장"
+        },
+        "pool_maintenance": {
+          "temp_c": 10.2,
+          "feels_like_c": 8.4,
+          "rain_prob_pct": 15,
+          "pm25": 14,
+          "pm25_grade": "좋음",
+          "status": "원활",
+          "status_code": "good",
+          "outdoor_ok": true,
+          "summary": "정상 운영 중"
+        }
+      }
+    }
+  ]
+}

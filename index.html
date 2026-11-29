@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>오늘의 올팍핏 (Today's Olpark Fit) — 한국체육산업개발(주) 공공스포츠 AI 통합 모니터링</title>
+  <meta name="description" content="한국체육산업개발(주) 5대 공공 스포츠시설 AI 일일 이용 모니터링·국민체력100 맞춤 강좌·운동 이탈 방지(Plan B) 통합 웹앱" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='9' fill='%230095D9'/%3E%3Ccircle cx='18' cy='18' r='10.5' fill='none' stroke='%23FFFFFF' stroke-width='2.4'/%3E%3Cpath d='M12 20.5L16.2 15.2L19.8 18.6L24.5 12.5' fill='none' stroke='%23F39800' stroke-width='2.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='24.5' cy='12.5' r='2.2' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">본문으로 바로가기</a>
+
+  <!-- Global Header -->
+  <header class="site-header" role="banner">
+    <div class="header-top">
+      <div class="container header-top-inner">
+        <div class="brand-group">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 36 36" width="34" height="34" fill="none">
+              <rect width="36" height="36" rx="9" fill="#0095D9"/>
+              <circle cx="18" cy="18" r="10.5" stroke="#FFFFFF" stroke-width="2.4"/>
+              <path d="M12 20.5L16.2 15.2L19.8 18.6L24.5 12.5" stroke="#F39800" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="24.5" cy="12.5" r="2.2" fill="#FFFFFF"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title-row">
+              <h1 class="brand-title">오늘의 올팍핏</h1>
+              <span class="brand-sub-en">Today's Olpark Fit</span>
+              <span class="badge-dataset" id="header-dataset-badge">KSPO&amp;CO 공공데이터 57종(실측 58종) 중 12종 연계</span>
+            </div>
+            <p class="brand-desc">한국체육산업개발(주) 5대 공공 스포츠시설 AI 일일 이용 모니터링 · 국민체력100 맞춤 강좌 · 대체운동(Plan B)</p>
+          </div>
+        </div>
+
+        <div class="header-controls">
+          <!-- Live Scenario Simulator -->
+          <div class="sim-control" role="group" aria-label="실시간 상황 시뮬레이터">
+            <span class="sim-label">상황 시뮬레이터</span>
+            <div class="sim-buttons">
+              <button type="button" class="sim-btn active" data-scenario="normal" aria-pressed="true">
+                <span class="dot dot-green"></span>오늘 정상(쾌적)
+              </button>
+              <button type="button" class="sim-btn" data-scenario="weather" aria-pressed="false">
+                <span class="dot dot-orange"></span>우천·미세먼지 나쁨
+              </button>
+              <button type="button" class="sim-btn" data-scenario="closure" aria-pressed="false">
+                <span class="dot dot-red"></span>수영장 수질점검 휴관
+              </button>
+            </div>
+          </div>
+
+          <!-- Senior High-Contrast Large Text Mode Toggle -->
+          <button type="button" id="btn-senior-mode" class="senior-toggle" aria-pressed="false" title="시니어 큰글씨·고대비 접근성 모드 전환 (WCAG AAA)">
+            <span class="senior-icon" aria-hidden="true">가+</span>
+            <span class="senior-label">시니어 큰글씨</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Senior Voice Readout Bar (visible in Senior Mode) -->
+    <div id="senior-assist-bar" class="senior-assist-bar hidden" role="region" aria-label="시니어 음성 안내 및 접근성 도구">
+      <div class="container senior-assist-inner">
+        <div class="senior-assist-left">
+          <span class="senior-badge-aaa">WCAG AAA 큰글씨·고대비 모드 활성</span>
+          <span id="senior-voice-caption" class="senior-voice-caption">오늘의 스포츠시설 운영 현황과 맞춤 대체운동을 큰 글씨와 음성으로 안내합니다.</span>
+        </div>
+        <div class="senior-assist-actions">
+          <button type="button" id="btn-voice-readout" class="btn-voice">
+            <span aria-hidden="true">🔊</span> 오늘 운동 브리핑 음성 듣기
+          </button>
+          <button type="button" id="btn-senior-exit" class="btn-voice-outline">일반 모드로 돌아가기</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs + 5대 거점 Quick Filter -->
+    <div class="header-nav">
+      <div class="container header-nav-inner">
+        <nav class="tab-nav" role="tablist" aria-label="핵심 서비스 메뉴">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="dashboard" id="tab-dashboard">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+            <span>오늘의 대시보드·지도</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="heatmap" id="tab-heatmap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>예상혼잡 히트맵</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ai-coach" id="tab-ai-coach">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.2H22l-6.2 4.5 2.4 7.3L12 16.5 5.8 21l2.4-7.3L2 9.2h7.6z"/></svg>
+            <span>AI 국민체력100 강좌 매칭</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="plan-b" id="tab-plan-b">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8l6 4-6 4V8z"/></svg>
+            <span>Plan B 30분 대체 홈트</span>
+            <span id="planb-alert-dot" class="nav-alert-dot hidden" aria-label="Plan B 전환 권장">자동전환</span>
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ops-monitor" id="tab-ops-monitor">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="3"/></svg>
+            <span>데이터 검증·2028 운영</span>
+          </button>
+        </nav>
+
+        <div class="center-selector-wrap">
+          <label for="global-center-select" class="center-select-label">5대 거점 빠른 선택</label>
+          <select id="global-center-select" class="center-select" aria-label="5대 거점 빠른 선택">
+            <option value="all">전체 6개 공공 스포츠시설 (3대 권역)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main id="main-content" class="main-content container">
+    <!-- Loading Indicator -->
+    <div id="loading-banner" class="loading-banner" role="status">
+      한국체육산업개발(주) 공공데이터 12종 및 외부 API 스냅샷을 불러오는 중입니다...
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 1: 오늘의 대시보드 & 5대 거점 지도 보드                          -->
+    <!-- =================================================================== -->
+    <section id="view-dashboard" class="view-panel active" role="tabpanel" aria-labelledby="tab-dashboard">
+      <!-- AI Hero Verdict Banner -->
+      <div id="hero-verdict" class="hero-verdict status-normal">
+        <div class="hero-left">
+          <div class="hero-kicker-row">
+            <span class="hero-chip" id="hero-chip">AI 06:00 일일 브리핑</span>
+            <span class="hero-date" id="hero-date">2026.11.29 (일) · 실시간 Open API 6종 + 기상·에어코리아 융합</span>
+          </div>
+          <h2 class="hero-headline" id="hero-headline">오늘 5대 거점 야외·실내 운동 모두 쾌적! 송파·분당·일산 전 시설 정상 운영</h2>
+          <p class="hero-subtext" id="hero-subtext">초미세먼지 좋음(12㎍/㎥), 강수확률 10%로 올림픽테니스장·올팍축구장 야외 이용이 최적입니다.</p>
+        </div>
+        <div class="hero-weather-pills" id="hero-weather-pills">
+          <!-- Populated dynamically -->
+        </div>
+        <div class="hero-action">
+          <button type="button" id="hero-cta-btn" class="btn-primary-hero">예상혼잡 히트맵 보기 →</button>
+        </div>
+      </div>
+
+      <!-- 2-Column Dashboard Grid -->
+      <div class="dashboard-grid">
+        <!-- Left: Interactive Metropolitan 3-Region Map + Selected Facility Drawer -->
+        <div class="card map-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">수도권 3대 권역 · 5대 공공 스포츠 거점 보드</h3>
+              <p class="card-subtitle">시설 핀을 클릭하면 운영시간, 종목, 통계적 예상 혼잡 지수 및 맞춤 강좌로 즉시 이동합니다.</p>
+            </div>
+            <div class="status-legend" aria-label="혼잡 및 운영 상태 범례">
+              <span class="legend-item"><i class="dot dot-green"></i>원활</span>
+              <span class="legend-item"><i class="dot dot-cyan"></i>보통</span>
+              <span class="legend-item"><i class="dot dot-orange"></i>주의</span>
+              <span class="legend-item"><i class="dot dot-red"></i>휴관·통제</span>
+            </div>
+          </div>
+
+          <div class="map-stage">
+            <svg id="metro-map-svg" viewBox="0 0 760 390" class="metro-map-svg" role="img" aria-label="수도권 3대 권역(서울 송파 4개 시설, 성남 분당, 고양 일산) 스포츠시설 인터랙티브 지도">
+              <defs>
+                <linearGradient id="mapBgGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#F6FAFE"/>
+                  <stop offset="100%" stop-color="#EAF2FA"/>
+                </linearGradient>
+                <linearGradient id="hanRiverGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#BDE3F7"/>
+                  <stop offset="50%" stop-color="#9AD4F5"/>
+                  <stop offset="100%" stop-color="#BCE2F7"/>
+                </linearGradient>
+                <filter id="pinShadow" x="-20%" y="-20%" width="140%" height="140%">
+                  <feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#003366" flood-opacity="0.16"/>
+                </filter>
+              </defs>
+
+              <!-- Background -->
+              <rect width="760" height="390" rx="12" fill="url(#mapBgGrad)"/>
+
+              <!-- Subtle Geographic Grid -->
+              <g stroke="#DCE7F3" stroke-width="1" stroke-dasharray="3 5">
+                <line x1="0" y1="98" x2="760" y2="98"/>
+                <line x1="0" y1="196" x2="760" y2="196"/>
+                <line x1="0" y1="294" x2="760" y2="294"/>
+                <line x1="190" y1="0" x2="190" y2="390"/>
+                <line x1="380" y1="0" x2="380" y2="390"/>
+                <line x1="570" y1="0" x2="570" y2="390"/>
+              </g>
+
+              <!-- Gyeonggi / Seoul Stylized Territory Shapes -->
+              <path d="M34 52 C110 24, 210 38, 252 94 C272 122, 232 164, 152 172 C88 178, 30 138, 34 52 Z" fill="#FFFFFF" fill-opacity="0.72" stroke="#C5D8EC" stroke-width="1.4"/>
+              <path d="M235 66 C320 44, 470 50, 560 95 C610 120, 622 210, 540 248 C430 264, 290 240, 235 168 Z" fill="#FFFFFF" fill-opacity="0.82" stroke="#B6CFE8" stroke-width="1.5"/>
+              <path d="M402 266 C485 248, 635 256, 704 298 C726 334, 678 372, 570 374 C462 376, 386 336, 402 266 Z" fill="#FFFFFF" fill-opacity="0.72" stroke="#C5D8EC" stroke-width="1.4"/>
+
+              <!-- Han River -->
+              <path d="M18 118 C92 142, 178 164, 255 154 C332 144, 384 114, 468 124 C550 134, 646 116, 748 92" fill="none" stroke="url(#hanRiverGrad)" stroke-width="18" stroke-linecap="round"/>
+              <text x="278" y="153" font-size="11" font-weight="700" fill="#0E6BA8" opacity="0.85">한강 (Han River)</text>
+
+              <!-- Region Labels -->
+              <text x="64" y="64" font-size="12" font-weight="700" fill="#475569">경기 북서권 · 고양 일산</text>
+              <text x="262" y="88" font-size="12" font-weight="700" fill="#475569">서울 동남권 · 송파구</text>
+              <text x="454" y="286" font-size="12" font-weight="700" fill="#475569">경기 남부권 · 성남 분당</text>
+
+              <!-- Corridor Connector Lines -->
+              <path d="M138 110 Q270 120 382 178" fill="none" stroke="#0095D9" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.55"/>
+              <path d="M474 232 Q524 275 566 322" fill="none" stroke="#0095D9" stroke-width="1.8" stroke-dasharray="5 4" opacity="0.55"/>
+
+              <!-- Songpa Olympic Park Expanded Cluster Frame -->
+              <rect x="274" y="114" width="386" height="132" rx="14" fill="#EEF6FC" fill-opacity="0.92" stroke="#0095D9" stroke-width="1.8" stroke-dasharray="6 4"/>
+              <rect x="288" y="102" width="212" height="22" rx="11" fill="#003366"/>
+              <text x="394" y="117" text-anchor="middle" font-size="11" font-weight="700" fill="#FFFFFF">서울 송파 올림픽공원 4대 거점 클러스터</text>
+
+              <!-- Compass / Metadata -->
+              <g transform="translate(698, 28)">
+                <circle cx="18" cy="18" r="16" fill="#FFFFFF" stroke="#CBD5E1"/>
+                <text x="18" y="15" text-anchor="middle" font-size="10" font-weight="800" fill="#003366">N</text>
+                <path d="M18 18 L14 27 L18 24 L22 27 Z" fill="#0095D9"/>
+              </g>
+              <text x="16" y="376" font-size="10.5" fill="#64748B">※ 3대 권역 공간 연계 개념도 · 실제 좌표(WGS84) 및 5종 실시간 Open API 공지 상태 연동</text>
+
+              <!-- Dynamic Facility Pins Group -->
+              <g id="map-pins-layer"></g>
+            </svg>
+          </div>
+
+          <!-- Selected Facility Detail Drawer -->
+          <div id="facility-detail-drawer" class="facility-drawer">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Right: 4 KPI Mini-Cards + AI Daily Notice Anomaly Briefing -->
+        <div class="dashboard-right-col">
+          <div class="kpi-mini-grid" id="dashboard-kpi-strip">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div class="card notice-card">
+            <div class="card-header notice-card-header">
+              <div>
+                <h3 class="card-title">AI 일일 공지 이상감지 브리핑</h3>
+                <p class="card-subtitle">실시간 Open API 5종(15056513 외) 자동 분류 · 06:00 KST 배치 요약</p>
+              </div>
+              <span class="pill-live">LLM 자동분류</span>
+            </div>
+
+            <div class="filter-chip-row" id="notice-filter-row" role="group" aria-label="공지 유형 필터">
+              <button type="button" class="filter-chip active" data-notice-cat="all">전체</button>
+              <button type="button" class="filter-chip" data-notice-cat="휴관·점검">휴관·점검</button>
+              <button type="button" class="filter-chip" data-notice-cat="대관통제">대관통제</button>
+              <button type="button" class="filter-chip" data-notice-cat="할인이벤트">할인이벤트</button>
+              <button type="button" class="filter-chip" data-notice-cat="접수안내">접수안내</button>
+            </div>
+
+            <div id="notice-feed-list" class="notice-feed-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 2: 시간대별 강좌·예상혼잡 히트맵                                 -->
+    <!-- =================================================================== -->
+    <section id="view-heatmap" class="view-panel" role="tabpanel" aria-labelledby="tab-heatmap">
+      <!-- Transparent Demand Congestion Index Methodology Banner (Blind Critique #1 Fix) -->
+      <div class="methodology-banner">
+        <div class="methodology-left">
+          <div class="methodology-title-row">
+            <span class="method-badge">투명 지표 공개</span>
+            <h2>통계적 예상 혼잡 지수 (Demand Congestion Index)</h2>
+          </div>
+          <p class="methodology-desc">
+            실시간 게이트 센서를 과장하지 않고, 공공데이터 4종(월회원·테니스장 이용추세 + 시간대 개설 강좌 정원 + 기상·미세먼지 실내유입 효과)으로 산출한 <strong>객관적 수요 밀집 추정 지표(0~100)</strong>입니다.
+          </p>
+        </div>
+        <div class="formula-box" aria-label="예상 혼잡 지수 산출 공식">
+          <div class="formula-item">
+            <span class="formula-weight">45%</span>
+            <span class="formula-name">월·일 이용추세<br/><small>PK 15059122·15133891</small></span>
+          </div>
+          <span class="formula-op">+</span>
+          <div class="formula-item">
+            <span class="formula-weight">40%</span>
+            <span class="formula-name">강좌정원 밀집도<br/><small>시간대 개설강좌 합산</small></span>
+          </div>
+          <span class="formula-op">+</span>
+          <div class="formula-item">
+            <span class="formula-weight">15%</span>
+            <span class="formula-name">기상유입 가중치<br/><small>강수·PM2.5 실내전환</small></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Heatmap Matrix Card -->
+      <div class="card heatmap-card">
+        <div class="card-header">
+          <div>
+            <h3 class="card-title">06:00 ~ 22:00 × 6개 공공 스포츠시설 시간대별 예상혼잡 히트맵</h3>
+            <p class="card-subtitle">시간대 셀을 클릭하면 이용추세·강좌밀집·기상가중치 3대 구성요소 분해와 해당 시간 개설 강좌를 확인할 수 있습니다.</p>
+          </div>
+          <div class="heatmap-legend">
+            <span class="hm-leg hm-low">0~39 원활</span>
+            <span class="hm-leg hm-mid">40~64 보통</span>
+            <span class="hm-leg hm-high">65~79 혼잡</span>
+            <span class="hm-leg hm-peak">80+ 매우혼잡</span>
+          </div>
+        </div>
+
+        <div class="heatmap-scroll">
+          <table class="heatmap-table" id="heatmap-table" aria-label="시간대별 예상 혼잡 지수 히트맵">
+            <!-- Populated dynamically -->
+          </table>
+        </div>
+
+        <!-- Selected Cell Breakdown Bar -->
+        <div id="heatmap-cell-inspector" class="heatmap-inspector">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Bottom 2-Column Analytics: Monthly Trend Chart + Golden Time TOP 3 + Future API Note -->
+      <div class="heatmap-bottom-grid">
+        <div class="card trend-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">12개월 시설 이용 추세 (월회원·테니스장 데이터 기반)</h3>
+              <p class="card-subtitle">실측·모델링 기반 계절성 패턴 (야외 테니스장 성수기 vs 실내 수영·스포츠센터 연중 추이)</p>
+            </div>
+            <div class="trend-legend">
+              <span><i class="line-swatch sw-navy"></i>실내 스포츠·수영</span>
+              <span><i class="line-swatch sw-cyan"></i>올림픽테니스장(야외)</span>
+              <span><i class="line-swatch sw-orange"></i>분당·일산 권역</span>
+            </div>
+          </div>
+          <div id="monthly-trend-chart" class="trend-chart-wrap">
+            <!-- SVG Chart populated dynamically -->
+          </div>
+        </div>
+
+        <div class="heatmap-side-col">
+          <div class="card golden-card">
+            <div class="card-header compact">
+              <h3 class="card-title">AI 오늘 가장 여유로운 골든타임 TOP 3</h3>
+              <span class="pill-green">비피크 분산 추천</span>
+            </div>
+            <div id="golden-time-list" class="golden-time-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div class="future-api-callout">
+            <div class="future-api-badge">추가 개방 데이터 제언 연계</div>
+            <p>
+              향후 기관에서 <strong>① 실시간 게이트 혼잡도 API</strong> 및 <strong>② 강좌별 실시간 잔여석 API</strong>를 추가 개방할 경우, 본 히트맵은 어댑터 교체만으로 <strong>100% 실시간 실측 모니터링</strong>으로 즉시 고도화됩니다.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 3: AI 국민체력100 강좌 매칭 & 주간 루틴 코치                      -->
+    <!-- =================================================================== -->
+    <section id="view-ai-coach" class="view-panel" role="tabpanel" aria-labelledby="tab-ai-coach">
+      <div class="coach-layout">
+        <!-- Left Sidebar: User Profile & Natural Language Query -->
+        <aside class="card coach-form-card" aria-label="AI 강좌 매칭 조건 설정">
+          <div class="card-header compact">
+            <div>
+              <h3 class="card-title">국민체력100 맞춤 조건 입력</h3>
+              <p class="card-subtitle">기관 6종 강좌 데이터 + 국민체력100 처방 기준 하이브리드 매칭</p>
+            </div>
+          </div>
+
+          <!-- Natural Language AI Prompt -->
+          <div class="form-group">
+            <label for="ai-nl-query" class="form-label">자연어 AI 코치 질문</label>
+            <div class="nl-input-wrap">
+              <input type="text" id="ai-nl-query" class="form-input" placeholder="예: 3등급 직장인, 퇴근 후 7만원 이하 송파 수영 강좌" />
+              <button type="button" id="btn-run-ai-match" class="btn-ai-submit">분석</button>
+            </div>
+            <div class="preset-chips" aria-label="빠른 예시 프롬프트">
+              <button type="button" class="preset-chip" data-preset="worker">3등급 직장인 · 퇴근 후 송파 수영/헬스</button>
+              <button type="button" class="preset-chip" data-preset="senior">시니어 무릎 부담 없는 오전 아쿠아·요가</button>
+              <button type="button" class="preset-chip" data-preset="kids">어린이 방과후 체능·수영 입문</button>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="coach-age" class="form-label">연령대</label>
+              <select id="coach-age" class="form-select">
+                <option value="2030">20~30대 청년·직장인</option>
+                <option value="4050">40~50대 중장년</option>
+                <option value="senior">60대+ 시니어</option>
+                <option value="kids">어린이·청소년</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="coach-grade" class="form-label">국민체력100 등급</label>
+              <select id="coach-grade" class="form-select">
+                <option value="3등급">3등급 (기초체력 보강)</option>
+                <option value="2등급">2등급 (균형 유지)</option>
+                <option value="1등급">1등급 (고강도 퍼포먼스)</option>
+                <option value="참가">참가증 (운동 입문)</option>
+                <option value="시니어">어르신 체력기준</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="coach-goal" class="form-label">핵심 운동 목적</label>
+              <select id="coach-goal" class="form-select">
+                <option value="체중감량">체중감량·유산소</option>
+                <option value="근력·재활">근력강화·관절재활</option>
+                <option value="심폐지구력">심폐지구력·스태미나</option>
+                <option value="수영입문">수영입문·수중운동</option>
+                <option value="어린이체능">어린이 성장·체능</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="coach-time" class="form-label">희망 시간대</label>
+              <select id="coach-time" class="form-select">
+                <option value="all">전체 시간대</option>
+                <option value="morning">오전 (06~12시)</option>
+                <option value="afternoon">오후 (12~18시)</option>
+                <option value="evening">저녁 (18~22시)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="coach-center" class="form-label">선호 스포츠 거점</label>
+            <select id="coach-center" class="form-select">
+              <option value="all">수도권 5대 거점 전체</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <div class="budget-label-row">
+              <label for="coach-budget" class="form-label">월 수강료 예산 상한</label>
+              <strong id="coach-budget-val" class="budget-value">110,000원 이하</strong>
+            </div>
+            <input type="range" id="coach-budget" min="40000" max="180000" step="10000" value="110000" class="range-slider" />
+            <div class="range-ticks">
+              <span>4만원</span><span>9만원</span><span>14만원</span><span>18만원</span>
+            </div>
+          </div>
+
+          <button type="button" id="btn-reset-coach" class="btn-secondary-full">조건 초기화 · 전체 최적 추천</button>
+        </aside>
+
+        <!-- Right Main Results: AI RAG Summary + TOP 3 Courses + Weekly 5-Day Routine -->
+        <div class="coach-results-col">
+          <div id="ai-rag-summary" class="ai-rag-summary">
+            <!-- Populated dynamically -->
+          </div>
+
+          <div id="matched-courses-grid" class="matched-courses-grid">
+            <!-- TOP 3 Course Cards populated dynamically -->
+          </div>
+
+          <div class="card routine-card">
+            <div class="card-header compact">
+              <div>
+                <h3 class="card-title">AI 맞춤 주간 5일 운동 루틴표 (오프라인 강좌 + Plan B 홈트 연계)</h3>
+                <p class="card-subtitle">강좌 수강일과 비수강일 회복·온라인 홈트(PK 15119388)를 조합하여 주간 운동 이탈을 차단합니다.</p>
+              </div>
+              <span class="pill-cyan" id="routine-kcal-badge">주간 목표 1,850 kcal</span>
+            </div>
+            <div id="weekly-routine-grid" class="weekly-routine-grid">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 4: 운동 이탈 방지 Plan B — 원클릭 30분 대체 홈트                 -->
+    <!-- =================================================================== -->
+    <section id="view-plan-b" class="view-panel" role="tabpanel" aria-labelledby="tab-plan-b">
+      <!-- Trigger Status Strip -->
+      <div id="planb-trigger-banner" class="planb-trigger-banner">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="planb-grid">
+        <!-- Left: 30-Minute Guided Home Training Timer & Step Plan -->
+        <div class="card planb-player-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">원클릭 30분 대체 홈트 플랜</h3>
+              <p class="card-subtitle">기관 개방 <strong>온라인 강습 동영상 (PK: 15119388)</strong> 기반 · 워밍업 5분 → 메인 20분 → 쿨다운 5분</p>
+            </div>
+            <div class="completion-badge" id="planb-completion-badge">오늘 완료율 0% (0/3 단계)</div>
+          </div>
+
+          <div class="timer-workbench">
+            <!-- Circular Countdown Ring -->
+            <div class="timer-ring-box">
+              <svg class="timer-svg" viewBox="0 0 140 140" width="144" height="144" aria-hidden="true">
+                <circle class="timer-track" cx="70" cy="70" r="60"/>
+                <circle id="timer-progress-circle" class="timer-progress" cx="70" cy="70" r="60" stroke-dasharray="377" stroke-dashoffset="0"/>
+              </svg>
+              <div class="timer-readout">
+                <span id="timer-step-label" class="timer-step-label">STEP 1 · 워밍업</span>
+                <strong id="timer-display" class="timer-display">05:00</strong>
+                <span id="timer-status-text" class="timer-status-text">시작 준비</span>
+              </div>
+            </div>
+
+            <!-- Active Video & Controls -->
+            <div class="timer-meta">
+              <div class="active-video-tag" id="active-video-tag">PK 15119388 공식 강습 연계</div>
+              <h4 id="active-video-title" class="active-video-title">전신 관절 가동성 워밍업 & 코어 활성화</h4>
+              <p id="active-video-desc" class="active-video-desc">비·미세먼지·휴관일에도 매트 한 장 공간에서 30분 운동 습관을 이어갈 수 있는 맞춤 대체 루틴입니다.</p>
+              <div class="timer-controls">
+                <button type="button" id="btn-timer-start" class="btn-primary">▶ 타이머 시작</button>
+                <button type="button" id="btn-timer-next" class="btn-secondary">다음 단계 →</button>
+                <button type="button" id="btn-timer-reset" class="btn-ghost">초기화</button>
+                <a id="active-video-link" href="https://www.data.go.kr/data/15119388/fileData.do" target="_blank" rel="noopener noreferrer" class="btn-outline-cyan">공식 강습 보기 ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-Step Routine Cards -->
+          <div id="planb-steps-list" class="planb-steps-list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Right: Indoor Alternative Facilities + Online Video Catalog -->
+        <div class="planb-right-col">
+          <div class="card indoor-alt-card">
+            <div class="card-header compact">
+              <div>
+                <h3 class="card-title">실내 대체 종목 & 인근 거점 즉시 추천</h3>
+                <p class="card-subtitle">야외 통제·휴관 시설을 자동 제외하고 오늘 이용 가능한 실내 거점을 제안합니다.</p>
+              </div>
+            </div>
+            <div id="indoor-alt-list" class="indoor-alt-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div class="card video-catalog-card">
+            <div class="card-header compact">
+              <div>
+                <h3 class="card-title">KSPO&amp;CO 온라인 강습 동영상 (PK 15119388)</h3>
+                <p class="card-subtitle">카드를 클릭하면 좌측 30분 플랜의 메인 강습(STEP 2)으로 즉시 교체됩니다.</p>
+              </div>
+            </div>
+            <div class="filter-chip-row" id="video-filter-row" role="group" aria-label="동영상 조건 필터">
+              <button type="button" class="filter-chip active" data-video-cat="all">전체</button>
+              <button type="button" class="filter-chip" data-video-cat="우천대체">우천대체</button>
+              <button type="button" class="filter-chip" data-video-cat="미세먼지대체">미세먼지대체</button>
+              <button type="button" class="filter-chip" data-video-cat="휴관대체">휴관대체</button>
+              <button type="button" class="filter-chip" data-video-cat="시니어">시니어</button>
+            </div>
+            <div id="video-catalog-list" class="video-catalog-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- VIEW 5: 데이터 파이프라인·스키마 검증(Diff) & 2028 운영 모니터          -->
+    <!-- =================================================================== -->
+    <section id="view-ops-monitor" class="view-panel" role="tabpanel" aria-labelledby="tab-ops-monitor">
+      <!-- 2028 Operations Telemetry Strip -->
+      <div class="ops-kpi-grid" id="ops-kpi-grid">
+        <!-- Populated dynamically -->
+      </div>
+
+      <div class="ops-main-grid">
+        <!-- Left: 12 KSPO&CO + 3 External Datasets Pipeline & Schema Audit Table -->
+        <div class="card ops-table-card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">공공데이터 12종(실측 58종 중 핵심) + 외부 3종 파이프라인·스키마 검증 현황</h3>
+              <p class="card-subtitle">반기·연간 파일 자동 컬럼 매핑 어댑터 검증 및 실시간 Open API 프록시 상태</p>
+            </div>
+            <div class="ops-header-actions">
+              <button type="button" id="btn-test-proxy" class="btn-outline-cyan btn-sm">실시간 프록시 점검 (/api/live-proxy)</button>
+            </div>
+          </div>
+
+          <div class="filter-chip-row" id="ops-filter-row" role="group" aria-label="데이터 유형 필터">
+            <button type="button" class="filter-chip active" data-ops-type="all">전체 연계 데이터</button>
+            <button type="button" class="filter-chip" data-ops-type="실시간">실시간 Open API</button>
+            <button type="button" class="filter-chip" data-ops-type="반기">반기 파일</button>
+            <button type="button" class="filter-chip" data-ops-type="연간">연간 파일</button>
+            <button type="button" class="filter-chip" data-ops-type="외부">타 기관 API</button>
+          </div>
+
+          <div id="proxy-test-result" class="proxy-test-result hidden" role="status"></div>
+
+          <div class="ops-table-wrap">
+            <table class="ops-table" id="ops-dataset-table">
+              <thead>
+                <tr>
+                  <th>PK / 구분</th>
+                  <th>데이터셋 명칭</th>
+                  <th>갱신주기</th>
+                  <th>최종·차기 갱신</th>
+                  <th>스키마 검증</th>
+                  <th>핵심 연계 기능</th>
+                </tr>
+              </thead>
+              <tbody id="ops-dataset-tbody">
+                <!-- Populated dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Right: Schema Change Diff Log + 2028 Cost & Transfer Readiness -->
+        <div class="ops-right-col">
+          <div class="card diff-card">
+            <div class="card-header compact">
+              <div>
+                <h3 class="card-title">반기·연간 강좌 개편 자동 Diff 감지</h3>
+                <p class="card-subtitle">스키마 변경·수강료·정원 변동 자동 탐지 및 사용자 알림 반영</p>
+              </div>
+              <span class="pill-orange">Auto-Adapter</span>
+            </div>
+            <div id="schema-diff-list" class="schema-diff-list">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+
+          <div class="card cost-card">
+            <div class="card-header compact">
+              <div>
+                <h3 class="card-title">2028년 저비용 무중단 운영 &amp; 소스 이관 보증</h3>
+                <p class="card-subtitle">서약서 제6조 원천소스 제공 · 월 1.2만원 이하 지속가능 아키텍처</p>
+              </div>
+              <span class="pill-green">SLA 99.7%</span>
+            </div>
+            <div id="cost-breakdown-box" class="cost-breakdown-box">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" role="contentinfo">
+    <div class="container footer-inner">
+      <div class="footer-left">
+        <strong>오늘의 올팍핏 (Today's Olpark Fit)</strong> · 2026년도 한국체육산업개발(주) 공공데이터 활용 사례 공모전 출품작
+      </div>
+      <div class="footer-right">
+        <span>출처: 공공데이터포털(data.go.kr) 한국체육산업개발(주) 개방 57종(실측 58종) 중 12종 + 기상청·에어코리아·국민체력100</span>
+        <span class="footer-sep">|</span>
+        <span>MIT Open Source · Docker Ready</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
