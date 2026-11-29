@@ -37,7 +37,7 @@ from bs4 import BeautifulSoup
 # ---------------------------------------------------------------------------
 SCRIPT_DIR = Path(__file__).resolve().parent
 APP_ROOT = SCRIPT_DIR.parent
-DATA_DIR = APP_ROOT / "data"
+DATA_DIR = APP_ROOT / "public" / "data"
 CACHE_DIR = Path(tempfile.gettempdir()) / "olpark_fit_ksponco_cache"
 
 CATALOG_NOTE = "공고문 기준 개방 공공데이터 57종(2026년 11월 포털 실측 58종)"

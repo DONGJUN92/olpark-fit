@@ -1614,12 +1614,12 @@
 
     try {
       const [centersRaw, coursesRaw, videosRaw, noticesRaw, utilizationRaw, auditRaw] = await Promise.all([
-        fetchJson('data/centers.json'),
-        fetchJson('data/courses.json'),
-        fetchJson('data/videos.json'),
-        fetchJson('data/notices.json'),
-        fetchJson('data/utilization.json'),
-        fetchJson('data/schema_audit.json'),
+        fetchJson('/data/centers.json'),
+        fetchJson('/data/courses.json'),
+        fetchJson('/data/videos.json'),
+        fetchJson('/data/notices.json'),
+        fetchJson('/data/utilization.json'),
+        fetchJson('/data/schema_audit.json'),
       ]);
 
       state.data.centers = normalizeCenters(centersRaw);

@@ -56,10 +56,11 @@
 
 본 웹앱은 외부 npm 의존성이 없는 순수 Node.js 표준 모듈(`http`, `fs`, `path`, `https`)과 Vanilla HTML/CSS/JS로 구현되어, 기관 이관 후 보안 감사 및 장기 유지보수가 용이합니다.
 
-### 로컬 실행 (Node.js 18+)
+### 로컬 실행 (Node.js 22+)
 ```bash
 cd olpark-fit-webapp
-node server.js
+npm start
+# 또는: node scripts/local-server.js
 # 접속: http://127.0.0.1:4173
 ```
 
@@ -83,17 +84,21 @@ docker run -d -p 4173:4173 --env-file .env --name olpark-fit olpark-fit:1.0
 
 ```text
 olpark-fit-webapp/
-├── index.html          # 5대 핵심 뷰 SPA 구조 & 접근성(WCAG AAA) 시맨틱 마크업
-├── styles.css          # KSPO&CO 브랜드 디자인 시스템 + 시니어 큰글씨/고대비 테마
-├── app.js              # 지도 보드, 예상혼잡 히트맵, AI 강좌매칭, Plan B 타이머, Diff 모니터
-├── server.js           # Zero-dependency 로컬/Docker Node.js 서버 & data.go.kr 24시간 캐시 프록시
-├── api/                # Vercel Serverless Functions (/api/health, /api/datasets, /api/live-proxy)
-├── lib/                # 서버리스 API 공용 유틸리티 (Zero-dependency)
-├── data/               # data.go.kr 실측·검증 기반 6종 정제 JSON 데이터셋
-├── scripts/            # harvest_ksponco.py 공공데이터 자동 수집·스키마 검증 파이프라인
-├── Dockerfile          # 원천소스 이관용 경량 Alpine 컨테이너 이미지
-├── vercel.json         # Vercel 정적 호스팅 + Serverless Functions 배포 설정
-├── .env.example        # 공공데이터포털 API 키 환경변수 템플릿
+├── public/
+│   ├── index.html          # 5대 핵심 뷰 SPA 구조 & 접근성(WCAG AAA) 시맨틱 마크업
+│   ├── styles.css          # KSPO&CO 브랜드 디자인 시스템 + 시니어 큰글씨/고대비 테마
+│   ├── favicon.svg         # KSPO&CO 브랜드 SVG 파비콘
+│   ├── assets/
+│   │   └── main.js         # 지도 보드, 예상혼잡 히트맵, AI 강좌매칭, Plan B 타이머, Diff 모니터
+│   └── data/               # data.go.kr 실측·검증 기반 6종 정제 JSON 데이터셋
+├── api/                    # Vercel Serverless Functions (/api/health, /api/datasets, /api/live-proxy)
+├── lib/                    # 서버리스 API 공용 유틸리티 (Zero-dependency)
+├── scripts/
+│   ├── local-server.js     # Zero-dependency 로컬/Docker Node.js 서버 & 24시간 캐시 프록시
+│   └── harvest_ksponco.py  # 공공데이터 자동 수집·스키마 검증 파이프라인
+├── Dockerfile              # 원천소스 이관용 경량 Alpine 컨테이너 이미지
+├── vercel.json             # Vercel Static(public/) + Serverless Functions(api/) 설정
+├── .env.example            # 공공데이터포털 API 키 환경변수 템플릿
 └── README.md
 ```
 

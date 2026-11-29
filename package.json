@@ -2,13 +2,12 @@
   "name": "olpark-fit-webapp",
   "version": "1.0.0",
   "description": "오늘의 올팍핏 (Today's Olpark Fit) - 한국체육산업개발(주) 5대 공공 스포츠시설 AI 일일 이용 모니터링·맞춤 강좌·대체운동 관리 웹앱",
-  "main": "server.js",
   "scripts": {
-    "start": "node server.js",
+    "start": "node scripts/local-server.js",
     "harvest": "python scripts/harvest_ksponco.py"
   },
   "license": "MIT",
   "engines": {
-    "node": ">=22.0.0"
+    "node": "22.x"
   }
 }

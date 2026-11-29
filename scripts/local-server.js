@@ -18,8 +18,9 @@ const fs = require('fs');
 const path = require('path');
 const { URL } = require('url');
 
-const ROOT_DIR = __dirname;
-const DATA_DIR = path.join(ROOT_DIR, 'data');
+const APP_ROOT = path.resolve(__dirname, '..');
+const PUBLIC_DIR = path.join(APP_ROOT, 'public');
+const DATA_DIR = path.join(PUBLIC_DIR, 'data');
 
 // Minimal .env loader (no external dependencies)
 function loadEnvFile(envPath) {
@@ -45,7 +46,7 @@ function loadEnvFile(envPath) {
   }
 }
 
-loadEnvFile(path.join(ROOT_DIR, '.env'));
+loadEnvFile(path.join(APP_ROOT, '.env'));
 
 const PORT = parseInt(process.env.PORT || '4173', 10);
 const HOST = process.env.HOST || '127.0.0.1';
@@ -281,8 +282,8 @@ function serveStaticFile(req, res, parsedUrl) {
     return;
   }
 
-  const absPath = path.join(ROOT_DIR, normalized);
-  if (!absPath.startsWith(ROOT_DIR)) {
+  const absPath = path.join(PUBLIC_DIR, normalized);
+  if (!absPath.startsWith(PUBLIC_DIR)) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('403 Forbidden');
     return;
