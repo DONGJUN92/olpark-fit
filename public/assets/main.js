@@ -2818,7 +2818,9 @@
       try {
         const res = await fetch(`/api/live-proxy?pk=${encodeURIComponent(pk)}`);
         const json = await res.json();
-        out.textContent = `[HTTP ${res.status}] mode=${json.mode} | pk=${json.pk} (${json.dataset_name}) | data_type=${json.data_type || 'notices'} | count=${json.count ?? 'ok'} | cache_hit=${json.cache_hit} | endpoint=${json.endpoint || 'kcisa'}`;
+        const upInfo = json.upstream_status ? ` | upstream=${json.upstream_status}` : '';
+        const fbNote = json.upstream_message ? ` | msg=${json.upstream_message}` : '';
+        out.textContent = `[HTTP ${res.status}] mode=${json.mode}${upInfo} | pk=${json.pk} (${json.dataset_name}) | data_type=${json.data_type || 'notices'} | count=${json.count ?? 'ok'} | cache_hit=${json.cache_hit} | endpoint=${json.endpoint || 'kcisa'}${fbNote}`;
       } catch (err) {
         out.textContent = `[Offline Fallback] 정적 환경에서는 검증 배치 스냅샷이 자동 서빙됩니다. (${err.message})`;
       }

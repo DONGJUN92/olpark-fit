@@ -18,14 +18,11 @@ const path = require('path');
 const { URL } = require('url');
 const {
   START_TIME,
-  CACHE_TTL_MS,
-  proxyCache,
   DATA_FILES,
   LIVE_API_ALLOWLIST,
   readJsonSafe,
   countDatasetRecords,
-  buildSnapshotFallback,
-  fetchHttpsJson,
+  resolveLiveOrSnapshot,
 } = require('../lib/api-utils');
 
 const APP_ROOT = path.resolve(__dirname, '..');
@@ -161,34 +158,7 @@ async function handleApiRequest(req, res, parsedUrl) {
       });
     }
 
-    const cached = proxyCache.get(pk);
-    if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
-      return sendJson(req, res, 200, { ...cached.payload, cache_hit: true });
-    }
-
-    if (DATA_GO_KR_API_KEY) {
-      try {
-        const liveUrl = `${meta.endpoint}?serviceKey=${encodeURIComponent(DATA_GO_KR_API_KEY)}&pageNo=1&numOfRows=10&resultType=json`;
-        const upstream = await fetchHttpsJson(liveUrl);
-        const payload = {
-          mode: 'live-api',
-          pk,
-          dataset_name: meta.name,
-          endpoint: meta.endpoint,
-          fetched_at: new Date().toISOString(),
-          cache_hit: false,
-          upstream_status: upstream.status,
-          payload: upstream.data || upstream.raw,
-        };
-        proxyCache.set(pk, { ts: Date.now(), payload });
-        return sendJson(req, res, 200, payload);
-      } catch (err) {
-        console.warn(`[live-proxy] PK ${pk} live fetch fallback:`, err.message);
-      }
-    }
-
-    const payload = buildSnapshotFallback(pk, meta, DATA_DIR);
-    proxyCache.set(pk, { ts: Date.now(), payload });
+    const payload = await resolveLiveOrSnapshot(pk, meta, DATA_DIR);
     return sendJson(req, res, 200, payload);
   }
 
