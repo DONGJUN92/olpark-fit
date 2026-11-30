@@ -1,7 +1,57 @@
 {
   "generated_at": "2026-11-29T06:00:00+09:00",
+  "reference_date": "2026-11-29",
   "catalog_note": "공고문 기준 개방 공공데이터 57종(2026년 11월 포털 실측 58종)",
   "total_facilities": 6,
+  "raw_unique_courses_total": 2457,
+  "active_courses_total": 2275,
+  "airkorea_pm25_standard": {
+    "좋음": "0~15㎍/㎥",
+    "보통": "16~35㎍/㎥",
+    "나쁨": "36~75㎍/㎥",
+    "매우나쁨": "76㎍/㎥ 이상"
+  },
+  "scenario_weather_truth": {
+    "normal": {
+      "data_key": "normal",
+      "temp_c": 14.2,
+      "feels_like_c": 12.8,
+      "rain_prob": 10,
+      "pm25": 12,
+      "pm25_by_region": {
+        "송파": 12,
+        "분당": 13,
+        "일산": 14
+      },
+      "pm25_grade": "좋음"
+    },
+    "weather": {
+      "data_key": "rain_dust",
+      "temp_c": 9.6,
+      "feels_like_c": 6.4,
+      "rain_prob": 85,
+      "pm25": 89,
+      "pm25_by_region": {
+        "송파": 89,
+        "분당": 89,
+        "일산": 89
+      },
+      "pm25_grade": "매우나쁨"
+    },
+    "closure": {
+      "data_key": "pool_maintenance",
+      "temp_c": 13.5,
+      "feels_like_c": 12.1,
+      "rain_prob": 15,
+      "pm25": 14,
+      "pm25_by_region": {
+        "송파": 14,
+        "분당": 14,
+        "일산": 14
+      },
+      "pm25_grade": "좋음"
+    }
+  },
   "regions": [
     "송파",
     "분당",
@@ -52,17 +102,19 @@
         "15059122"
       ],
       "summary_stats": {
-        "active_courses": 278,
+        "raw_unique_courses": 278,
+        "active_courses": 273,
         "sports_count": 16,
-        "avg_fee_krw": 110076,
-        "total_capacity": 5636,
+        "avg_fee_krw": 110560,
+        "total_capacity": 5563,
         "portal_notice_count": 792,
         "highlight": "체조경기장 내 종합 생활체육 거점 (16종목·반기 갱신)"
       },
       "weather_air_scenarios": {
         "normal": {
-          "temp_c": 11.4,
-          "feels_like_c": 9.8,
+          "temp_c": 14.2,
+          "feels_like_c": 12.8,
+          "rain_prob": 10,
           "rain_prob_pct": 10,
           "pm25": 12,
           "pm25_grade": "좋음",
@@ -72,21 +124,23 @@
           "summary": "쾌적한 실내 운영 · 낮 12~15시 골든타임 여유"
         },
         "rain_dust": {
-          "temp_c": 8.2,
-          "feels_like_c": 5.4,
+          "temp_c": 9.6,
+          "feels_like_c": 6.4,
+          "rain_prob": 85,
           "rain_prob_pct": 85,
-          "pm25": 68,
-          "pm25_grade": "나쁨",
+          "pm25": 89,
+          "pm25_grade": "매우나쁨",
           "status": "주의",
           "status_code": "warn",
           "outdoor_ok": false,
           "summary": "야외 이용객 실내 유입 증가 · 비피크/홈트 병행 권장"
         },
         "pool_maintenance": {
-          "temp_c": 11.4,
-          "feels_like_c": 9.8,
-          "rain_prob_pct": 10,
-          "pm25": 12,
+          "temp_c": 13.5,
+          "feels_like_c": 12.1,
+          "rain_prob": 15,
+          "rain_prob_pct": 15,
+          "pm25": 14,
           "pm25_grade": "좋음",
           "status": "보통",
           "status_code": "moderate",
@@ -146,17 +200,19 @@
         "15059122"
       ],
       "summary_stats": {
-        "active_courses": 296,
+        "raw_unique_courses": 296,
+        "active_courses": 278,
         "sports_count": 23,
-        "avg_fee_krw": 85864,
-        "total_capacity": 11330,
+        "avg_fee_krw": 86063,
+        "total_capacity": 10702,
         "portal_notice_count": 1888,
         "highlight": "50m 국제규격 경영풀 + 23개 복합 피트니스 종목 (공지 1,888건)"
       },
       "weather_air_scenarios": {
         "normal": {
-          "temp_c": 11.4,
-          "feels_like_c": 9.8,
+          "temp_c": 14.2,
+          "feels_like_c": 12.8,
+          "rain_prob": 10,
           "rain_prob_pct": 10,
           "pm25": 12,
           "pm25_grade": "좋음",
@@ -166,21 +222,23 @@
           "summary": "전 레인 정상 운영 · 북2문 차량통제 확인(남2문 우회)"
         },
         "rain_dust": {
-          "temp_c": 8.2,
-          "feels_like_c": 5.4,
+          "temp_c": 9.6,
+          "feels_like_c": 6.4,
+          "rain_prob": 85,
           "rain_prob_pct": 85,
-          "pm25": 68,
-          "pm25_grade": "나쁨",
+          "pm25": 89,
+          "pm25_grade": "매우나쁨",
           "status": "주의",
           "status_code": "warn",
           "outdoor_ok": false,
-          "summary": "우천 실내수요 급증 · 19~21시 혼잡 예상(홈트 추천)"
+          "summary": "우천·초미세먼지 매우나쁨 실내수요 급증 · 홈트 추천"
         },
         "pool_maintenance": {
-          "temp_c": 11.4,
-          "feels_like_c": 9.8,
-          "rain_prob_pct": 10,
-          "pm25": 12,
+          "temp_c": 13.5,
+          "feels_like_c": 12.1,
+          "rain_prob": 15,
+          "rain_prob_pct": 15,
+          "pm25": 14,
           "pm25_grade": "좋음",
           "status": "휴관",
           "status_code": "closed",
@@ -218,6 +276,7 @@
         "15056513"
       ],
       "summary_stats": {
+        "raw_unique_courses": 1051,
         "active_courses": 1051,
         "sports_count": 3,
         "avg_fee_krw": 181163,
@@ -227,8 +286,9 @@
       },
       "weather_air_scenarios": {
         "normal": {
-          "temp_c": 11.4,
-          "feels_like_c": 9.8,
+          "temp_c": 14.2,
+          "feels_like_c": 12.8,
+          "rain_prob": 10,
           "rain_prob_pct": 10,
           "pm25": 12,
           "pm25_grade": "좋음",
@@ -238,21 +298,23 @@
           "summary": "야외 테니스 최적 기상 · 실외 16면 정상 개방"
         },
         "rain_dust": {
-          "temp_c": 8.2,
-          "feels_like_c": 5.4,
+          "temp_c": 9.6,
+          "feels_like_c": 6.4,
+          "rain_prob": 85,
           "rain_prob_pct": 85,
-          "pm25": 68,
-          "pm25_grade": "나쁨",
+          "pm25": 89,
+          "pm25_grade": "매우나쁨",
           "status": "휴관",
           "status_code": "closed",
           "outdoor_ok": false,
-          "summary": "강수·PM2.5 나쁨 → 실외 코트 통제 · Plan B 실내/홈트 전환!"
+          "summary": "강수 85%·PM2.5 매우나쁨(89) → 실외 코트 자제 · Plan B 전환!"
         },
         "pool_maintenance": {
-          "temp_c": 11.4,
-          "feels_like_c": 9.8,
-          "rain_prob_pct": 10,
-          "pm25": 12,
+          "temp_c": 13.5,
+          "feels_like_c": 12.1,
+          "rain_prob": 15,
+          "rain_prob_pct": 15,
+          "pm25": 14,
           "pm25_grade": "좋음",
           "status": "원활",
           "status_code": "good",
@@ -290,6 +352,7 @@
         "15144839"
       ],
       "summary_stats": {
+        "raw_unique_courses": 18,
         "active_courses": 18,
         "sports_count": 4,
         "avg_fee_krw": 46667,
@@ -299,8 +362,9 @@
       },
       "weather_air_scenarios": {
         "normal": {
-          "temp_c": 11.4,
-          "feels_like_c": 9.8,
+          "temp_c": 14.2,
+          "feels_like_c": 12.8,
+          "rain_prob": 10,
           "rain_prob_pct": 10,
           "pm25": 12,
           "pm25_grade": "좋음",
@@ -310,21 +374,23 @@
           "summary": "인조잔디 정상 대관 · 유소년 축구교실 쾌적"
         },
         "rain_dust": {
-          "temp_c": 8.2,
-          "feels_like_c": 5.4,
+          "temp_c": 9.6,
+          "feels_like_c": 6.4,
+          "rain_prob": 85,
           "rain_prob_pct": 85,
-          "pm25": 68,
-          "pm25_grade": "나쁨",
+          "pm25": 89,
+          "pm25_grade": "매우나쁨",
           "status": "휴관",
           "status_code": "closed",
           "outdoor_ok": false,
-          "summary": "우천·미세먼지 나쁨 → 야외 잔디 통제 · 실내축구/홈트 전환!"
+          "summary": "우천 85%·PM2.5 매우나쁨(89) → 야외 잔디 자제 · Plan B 전환!"
         },
         "pool_maintenance": {
-          "temp_c": 11.4,
-          "feels_like_c": 9.8,
-          "rain_prob_pct": 10,
-          "pm25": 12,
+          "temp_c": 13.5,
+          "feels_like_c": 12.1,
+          "rain_prob": 15,
+          "rain_prob_pct": 15,
+          "pm25": 14,
           "pm25_grade": "좋음",
           "status": "원활",
           "status_code": "good",
@@ -386,17 +452,19 @@
         "15059122"
       ],
       "summary_stats": {
-        "active_courses": 359,
+        "raw_unique_courses": 359,
+        "active_courses": 305,
         "sports_count": 26,
-        "avg_fee_krw": 82412,
-        "total_capacity": 8973,
+        "avg_fee_krw": 81893,
+        "total_capacity": 7735,
         "portal_notice_count": 1949,
         "highlight": "경기 남부 거점 · 실내 빙상장(스케이트)+수영+26종목 (공지 1,949건)"
       },
       "weather_air_scenarios": {
         "normal": {
-          "temp_c": 10.9,
-          "feels_like_c": 9.2,
+          "temp_c": 14.2,
+          "feels_like_c": 12.8,
+          "rain_prob": 10,
           "rain_prob_pct": 10,
           "pm25": 13,
           "pm25_grade": "좋음",
@@ -406,21 +474,23 @@
           "summary": "전 시설 정상 운영 · 12월 10시 수영 신기초반 신설"
         },
         "rain_dust": {
-          "temp_c": 7.8,
-          "feels_like_c": 5.1,
-          "rain_prob_pct": 80,
-          "pm25": 64,
-          "pm25_grade": "나쁨",
+          "temp_c": 9.6,
+          "feels_like_c": 6.4,
+          "rain_prob": 85,
+          "rain_prob_pct": 85,
+          "pm25": 89,
+          "pm25_grade": "매우나쁨",
           "status": "보통",
           "status_code": "moderate",
           "outdoor_ok": false,
           "summary": "실내 빙상장·수영장 정상 운영 · 오후 13~15시 여유"
         },
         "pool_maintenance": {
-          "temp_c": 10.9,
-          "feels_like_c": 9.2,
-          "rain_prob_pct": 10,
-          "pm25": 13,
+          "temp_c": 13.5,
+          "feels_like_c": 12.1,
+          "rain_prob": 15,
+          "rain_prob_pct": 15,
+          "pm25": 14,
           "pm25_grade": "좋음",
           "status": "원활",
           "status_code": "good",
@@ -484,18 +554,20 @@
         "15059122"
       ],
       "summary_stats": {
-        "active_courses": 455,
+        "raw_unique_courses": 455,
+        "active_courses": 350,
         "sports_count": 28,
-        "avg_fee_krw": 87043,
-        "total_capacity": 8952,
+        "avg_fee_krw": 82988,
+        "total_capacity": 7106,
         "portal_notice_count": 1086,
         "highlight": "경기 서북부 최대 28종목 · 18,036행 최다 강좌 이력 (스쿼시·기구필라테스 강점)"
       },
       "weather_air_scenarios": {
         "normal": {
-          "temp_c": 10.2,
-          "feels_like_c": 8.4,
-          "rain_prob_pct": 15,
+          "temp_c": 14.2,
+          "feels_like_c": 12.8,
+          "rain_prob": 10,
+          "rain_prob_pct": 10,
           "pm25": 14,
           "pm25_grade": "좋음",
           "status": "원활",
@@ -504,19 +576,21 @@
           "summary": "전 종목 정상 · 21시 수영 기초 정원 2배 확대(15→30명)"
         },
         "rain_dust": {
-          "temp_c": 7.1,
-          "feels_like_c": 4.2,
+          "temp_c": 9.6,
+          "feels_like_c": 6.4,
+          "rain_prob": 85,
           "rain_prob_pct": 85,
-          "pm25": 72,
-          "pm25_grade": "나쁨",
+          "pm25": 89,
+          "pm25_grade": "매우나쁨",
           "status": "주의",
           "status_code": "warn",
           "outdoor_ok": false,
-          "summary": "초미세먼지 나쁨 · 실내 스쿼시·기구필라테스/홈트 권장"
+          "summary": "초미세먼지 매우나쁨(89) · 실내 스쿼시·기구필라테스/홈트 권장"
         },
         "pool_maintenance": {
-          "temp_c": 10.2,
-          "feels_like_c": 8.4,
+          "temp_c": 13.5,
+          "feels_like_c": 12.1,
+          "rain_prob": 15,
           "rain_prob_pct": 15,
           "pm25": 14,
           "pm25_grade": "좋음",

@@ -20,6 +20,7 @@ module.exports = function handler(req, res) {
       portal_total_official: 57,
       portal_total_verified_2026_11: 58,
       integrated_ksponco_datasets: 12,
+      integrated_ksponco_pks: 15,
       integrated_external_apis: 3,
       files: inventory,
       schema_audit_loaded: Boolean(audit && !audit._error),

@@ -1,22 +1,32 @@
 /**
  * 오늘의 올팍핏 (Today's Olpark Fit) — Lightweight Zero-Dependency Node.js Server
- * 한국체육산업개발(주) 공공데이터 12종 연계 프로토타입 서버 (서약서 제6조 원천소스 이관 대응)
+ * 한국체육산업개발(주) 공공데이터 12개 기능군(15개 포털 PK) 연계 프로토타입 서버 (서약서 제6조 원천소스 이관 대응)
  *
  * Features:
  *  - Zero external npm dependencies (Node.js built-ins only)
  *  - Static asset server with strict path-traversal guard & UTF-8 MIME headers
- *  - /api/health       : Service health, uptime, dataset readiness
- *  - /api/datasets     : Real-time inventory & schema validation metadata from data/*.json
- *  - /api/live-proxy   : Allowlisted data.go.kr Open API proxy with 24h cache & snapshot fallback
+ *  - /api/health       : Service health, uptime, dataset readiness (7/7)
+ *  - /api/datasets     : Real-time inventory & exact record counts from public/data/*.json
+ *  - /api/live-proxy   : Allowlisted KCISA/data.go.kr Open API proxy with 24h cache & domain-separated snapshot fallback
  */
 
 'use strict';
 
 const http = require('http');
-const https = require('https');
 const fs = require('fs');
 const path = require('path');
 const { URL } = require('url');
+const {
+  START_TIME,
+  CACHE_TTL_MS,
+  proxyCache,
+  DATA_FILES,
+  LIVE_API_ALLOWLIST,
+  readJsonSafe,
+  countDatasetRecords,
+  buildSnapshotFallback,
+  fetchHttpsJson,
+} = require('../lib/api-utils');
 
 const APP_ROOT = path.resolve(__dirname, '..');
 const PUBLIC_DIR = path.join(APP_ROOT, 'public');
@@ -51,7 +61,6 @@ loadEnvFile(path.join(APP_ROOT, '.env'));
 const PORT = parseInt(process.env.PORT || '4173', 10);
 const HOST = process.env.HOST || '127.0.0.1';
 const DATA_GO_KR_API_KEY = process.env.DATA_GO_KR_API_KEY || '';
-const START_TIME = Date.now();
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -67,111 +76,35 @@ const MIME_TYPES = {
   '.txt': 'text/plain; charset=utf-8',
 };
 
-// Allowlisted KSPO&CO real-time KCISA Open API endpoints (verified data.go.kr PKs)
-const LIVE_API_ALLOWLIST = {
-  '15056513': {
-    name: '올림픽공원 스포츠센터 정보',
-    endpoint: 'https://api.kcisa.kr/openapi/service/rest/meta/KSCless',
-  },
-  '15059528': {
-    name: '올림픽수영장 정보',
-    endpoint: 'https://api.kcisa.kr/openapi/service/rest/meta/KSCswno',
-  },
-  '15059219': {
-    name: '일산올림픽스포츠센터 정보',
-    endpoint: 'https://api.kcisa.kr/openapi/service/rest/meta/KSCilsa',
-  },
-  '15059479': {
-    name: '분당올림픽스포츠센터 정보',
-    endpoint: 'https://api.kcisa.kr/openapi/service/rest/meta/KSCbuno',
-  },
-  '15057697': {
-    name: '올팍축구장 정보',
-    endpoint: 'https://api.kcisa.kr/openapi/service/rest/meta/KSCsocc',
-  },
-  '15059122': {
-    name: '스포츠센터 월회원 이용현황',
-    endpoint: 'https://api.kcisa.kr/openapi/service/rest/meta/getKSCD0802',
-  },
-};
-
-const DATA_FILES = [
-  'centers.json',
-  'courses.json',
-  'videos.json',
-  'notices.json',
-  'utilization.json',
-  'schema_audit.json',
-];
-
-// 24h in-memory cache for daily batch LLM/API cost control (< $1/month)
-const proxyCache = new Map();
-const CACHE_TTL_MS = 24 * 60 * 60 * 1000;
-
-function sendJson(res, statusCode, payload) {
+function sendJson(req, res, statusCode, payload) {
   const body = JSON.stringify(payload, null, 2);
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-cache',
     'X-Content-Type-Options': 'nosniff',
   });
+  if (req && req.method === 'HEAD') {
+    res.end();
+    return;
+  }
   res.end(body);
 }
 
-function readJsonSafe(filePath) {
-  try {
-    if (!fs.existsSync(filePath)) return null;
-    return JSON.parse(fs.readFileSync(filePath, 'utf8'));
-  } catch (err) {
-    return { _error: err.message };
-  }
-}
-
-function getDataInventory() {
+function getLocalDataInventory() {
   return DATA_FILES.map((name) => {
     const fp = path.join(DATA_DIR, name);
-    const exists = fs.existsSync(fp);
-    if (!exists) {
+    if (!fs.existsSync(fp)) {
       return { file: name, ready: false, bytes: 0, records: 0 };
     }
     const stat = fs.statSync(fp);
     const parsed = readJsonSafe(fp);
-    let records = 0;
-    if (Array.isArray(parsed)) {
-      records = parsed.length;
-    } else if (parsed && typeof parsed === 'object') {
-      const firstArr = Object.values(parsed).find((v) => Array.isArray(v));
-      records = firstArr ? firstArr.length : Object.keys(parsed).length;
-    }
     return {
       file: name,
       ready: Boolean(parsed && !parsed._error),
       bytes: stat.size,
-      records,
+      records: countDatasetRecords(name, parsed),
       mtime: stat.mtime.toISOString(),
     };
-  });
-}
-
-function fetchHttpsJson(targetUrl) {
-  return new Promise((resolve, reject) => {
-    const req = https.get(targetUrl, { timeout: 6000 }, (resp) => {
-      let data = '';
-      resp.on('data', (chunk) => {
-        data += chunk;
-      });
-      resp.on('end', () => {
-        try {
-          resolve({ status: resp.statusCode, data: JSON.parse(data) });
-        } catch {
-          resolve({ status: resp.statusCode, raw: data.slice(0, 1000) });
-        }
-      });
-    });
-    req.on('error', reject);
-    req.on('timeout', () => {
-      req.destroy(new Error('Upstream Open API timeout'));
-    });
   });
 }
 
@@ -179,13 +112,14 @@ async function handleApiRequest(req, res, parsedUrl) {
   const pathname = parsedUrl.pathname;
 
   if (pathname === '/api/health') {
-    const inventory = getDataInventory();
+    const inventory = getLocalDataInventory();
     const readyCount = inventory.filter((f) => f.ready).length;
-    return sendJson(res, 200, {
+    return sendJson(req, res, 200, {
       status: 'ok',
-      service: '오늘의 올팍핏 (Today\'s Olpark Fit)',
+      service: "오늘의 올팍핏 (Today's Olpark Fit)",
       organization: '한국체육산업개발(주) 공공데이터 활용 프로토타입',
-      version: '1.0.0',
+      version: '1.1.0',
+      runtime: 'local-node',
       uptime_seconds: Math.round((Date.now() - START_TIME) / 1000),
       live_api_key_configured: Boolean(DATA_GO_KR_API_KEY),
       datasets_ready: `${readyCount}/${DATA_FILES.length}`,
@@ -195,12 +129,13 @@ async function handleApiRequest(req, res, parsedUrl) {
   }
 
   if (pathname === '/api/datasets') {
-    const inventory = getDataInventory();
+    const inventory = getLocalDataInventory();
     const audit = readJsonSafe(path.join(DATA_DIR, 'schema_audit.json'));
-    return sendJson(res, 200, {
+    return sendJson(req, res, 200, {
       portal_total_official: 57,
       portal_total_verified_2026_11: 58,
       integrated_ksponco_datasets: 12,
+      integrated_ksponco_pks: 15,
       integrated_external_apis: 3,
       files: inventory,
       schema_audit_loaded: Boolean(audit && !audit._error),
@@ -209,10 +144,18 @@ async function handleApiRequest(req, res, parsedUrl) {
   }
 
   if (pathname === '/api/live-proxy') {
-    const pk = parsedUrl.searchParams.get('pk') || '15056513';
+    const pk = String(parsedUrl.searchParams.get('pk') || '').trim();
+    if (!pk) {
+      return sendJson(req, res, 400, {
+        error: 'Missing required query parameter: pk',
+        allowed_pks: Object.keys(LIVE_API_ALLOWLIST),
+        example: '/api/live-proxy?pk=15056513',
+      });
+    }
+
     const meta = LIVE_API_ALLOWLIST[pk];
     if (!meta) {
-      return sendJson(res, 400, {
+      return sendJson(req, res, 400, {
         error: 'Unsupported or non-allowlisted dataset PK',
         allowed_pks: Object.keys(LIVE_API_ALLOWLIST),
       });
@@ -220,7 +163,7 @@ async function handleApiRequest(req, res, parsedUrl) {
 
     const cached = proxyCache.get(pk);
     if (cached && Date.now() - cached.ts < CACHE_TTL_MS) {
-      return sendJson(res, 200, { ...cached.payload, cache_hit: true });
+      return sendJson(req, res, 200, { ...cached.payload, cache_hit: true });
     }
 
     if (DATA_GO_KR_API_KEY) {
@@ -231,40 +174,25 @@ async function handleApiRequest(req, res, parsedUrl) {
           mode: 'live-api',
           pk,
           dataset_name: meta.name,
+          endpoint: meta.endpoint,
           fetched_at: new Date().toISOString(),
           cache_hit: false,
           upstream_status: upstream.status,
           payload: upstream.data || upstream.raw,
         };
         proxyCache.set(pk, { ts: Date.now(), payload });
-        return sendJson(res, 200, payload);
+        return sendJson(req, res, 200, payload);
       } catch (err) {
-        // Fall through cleanly to snapshot mode on network errors
         console.warn(`[live-proxy] PK ${pk} live fetch fallback:`, err.message);
       }
     }
 
-    const noticesRaw = readJsonSafe(path.join(DATA_DIR, 'notices.json'));
-    const noticeList = Array.isArray(noticesRaw)
-      ? noticesRaw
-      : (noticesRaw && (noticesRaw.notices || noticesRaw.items)) || [];
-    const matching = noticeList.filter((item) => String(item.source_pk || '') === String(pk));
-
-    const payload = {
-      mode: 'cached-snapshot',
-      pk,
-      dataset_name: meta.name,
-      note: 'DATA_GO_KR_API_KEY 미설정 또는 오프라인 환경으로 검증된 일일 배치 스냅샷을 반환합니다.',
-      fetched_at: new Date().toISOString(),
-      cache_hit: false,
-      count: matching.length > 0 ? matching.length : noticeList.slice(0, 5).length,
-      items: matching.length > 0 ? matching : noticeList.slice(0, 5),
-    };
+    const payload = buildSnapshotFallback(pk, meta, DATA_DIR);
     proxyCache.set(pk, { ts: Date.now(), payload });
-    return sendJson(res, 200, payload);
+    return sendJson(req, res, 200, payload);
   }
 
-  return sendJson(res, 404, { error: 'API route not found', path: pathname });
+  return sendJson(req, res, 404, { error: 'API route not found', path: pathname });
 }
 
 function serveStaticFile(req, res, parsedUrl) {
@@ -273,7 +201,6 @@ function serveStaticFile(req, res, parsedUrl) {
     relPath = '/index.html';
   }
 
-  // Strictly block path traversal and dotfile exposure
   const normalized = path.normalize(relPath).replace(/^(\.\.(\/|\\|$))+/, '');
   const baseName = path.basename(normalized);
   if (baseName.startsWith('.env') || normalized.includes('..')) {
@@ -304,6 +231,11 @@ function serveStaticFile(req, res, parsedUrl) {
       'X-Content-Type-Options': 'nosniff',
     });
 
+    if (req.method === 'HEAD') {
+      res.end();
+      return;
+    }
+
     const stream = fs.createReadStream(absPath);
     stream.on('error', () => {
       if (!res.headersSent) {
@@ -319,13 +251,13 @@ const server = http.createServer((req, res) => {
   const parsedUrl = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
 
   if (req.method !== 'GET' && req.method !== 'HEAD') {
-    return sendJson(res, 405, { error: 'Method Not Allowed' });
+    return sendJson(req, res, 405, { error: 'Method Not Allowed' });
   }
 
   if (parsedUrl.pathname.startsWith('/api/')) {
     handleApiRequest(req, res, parsedUrl).catch((err) => {
       console.error('[api] Error:', err);
-      sendJson(res, 500, { error: 'Internal Server Error' });
+      sendJson(req, res, 500, { error: 'Internal Server Error' });
     });
     return;
   }

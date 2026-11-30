@@ -1,6 +1,5 @@
 'use strict';
 
-const path = require('path');
 const { URL } = require('url');
 const {
   CACHE_TTL_MS,
@@ -8,7 +7,7 @@ const {
   proxyCache,
   resolveDataDir,
   enforceReadMethod,
-  readJsonSafe,
+  buildSnapshotFallback,
   fetchHttpsJson,
   sendJson,
 } = require('../lib/api-utils');
@@ -18,11 +17,19 @@ module.exports = async function handler(req, res) {
 
   try {
     let pk = req.query && req.query.pk;
-    if (!pk) {
+    if (pk === undefined || pk === null) {
       const parsed = new URL(req.url || '/', `https://${(req.headers && req.headers.host) || 'localhost'}`);
       pk = parsed.searchParams.get('pk');
     }
-    pk = String(pk || '15056513').trim();
+    pk = String(pk || '').trim();
+
+    if (!pk) {
+      return sendJson(req, res, 400, {
+        error: 'Missing required query parameter: pk',
+        allowed_pks: Object.keys(LIVE_API_ALLOWLIST),
+        example: '/api/live-proxy?pk=15056513',
+      });
+    }
 
     const meta = LIVE_API_ALLOWLIST[pk];
     if (!meta) {
@@ -46,6 +53,7 @@ module.exports = async function handler(req, res) {
           mode: 'live-api',
           pk,
           dataset_name: meta.name,
+          endpoint: meta.endpoint,
           fetched_at: new Date().toISOString(),
           cache_hit: false,
           upstream_status: upstream.status,
@@ -58,22 +66,7 @@ module.exports = async function handler(req, res) {
       }
     }
 
-    const noticesRaw = readJsonSafe(path.join(resolveDataDir(), 'notices.json'));
-    const noticeList = Array.isArray(noticesRaw)
-      ? noticesRaw
-      : (noticesRaw && (noticesRaw.notices || noticesRaw.items)) || [];
-    const matching = noticeList.filter((item) => String(item.source_pk || '') === String(pk));
-
-    const payload = {
-      mode: 'cached-snapshot',
-      pk,
-      dataset_name: meta.name,
-      note: 'DATA_GO_KR_API_KEY 미설정 또는 오프라인 환경으로 검증된 일일 배치 스냅샷을 반환합니다.',
-      fetched_at: new Date().toISOString(),
-      cache_hit: false,
-      count: matching.length > 0 ? matching.length : noticeList.slice(0, 5).length,
-      items: matching.length > 0 ? matching : noticeList.slice(0, 5),
-    };
+    const payload = buildSnapshotFallback(pk, meta, resolveDataDir());
     proxyCache.set(pk, { ts: Date.now(), payload });
     return sendJson(req, res, 200, payload);
   } catch (err) {

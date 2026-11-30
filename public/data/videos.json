@@ -22,6 +22,10 @@
         "우천대체",
         "미세먼지대체"
       ],
+      "equipment_needed": "equipment",
+      "equipment_label": "전용 기구 필요",
+      "is_promo_clip": false,
+      "coach_tip": "트램폴린 전용 리듬 유산소입니다. 가정에 기구가 없다면 층간소음 방지를 위해 매트 위 제자리 하이니 스텝으로 대체하세요.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=306&siteCg=OSC1001&sportCg=OSC2054"
     },
     {
@@ -39,6 +43,10 @@
         "휴관대체",
         "혼잡회피"
       ],
+      "equipment_needed": "none",
+      "equipment_label": "맨몸·무층간소음",
+      "is_promo_clip": false,
+      "coach_tip": "수영장 휴관 시 지상 팔돌리기·유선형 자세(Streamline) 이미지 트레이닝으로 영법 감각을 유지하세요.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=260&siteCg=OSC1001&sportCg=OSC2001"
     },
     {
@@ -55,6 +63,10 @@
       "target_condition": [
         "휴관대체"
       ],
+      "equipment_needed": "none",
+      "equipment_label": "맨몸·무층간소음",
+      "is_promo_clip": false,
+      "coach_tip": "배영 롤링과 리커버리 각도를 지상에서 거울을 보며 교정하면 다음 수영 세션 효율이 크게 높아집니다.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=276&siteCg=OSC1001&sportCg=OSC2001"
     },
     {
@@ -71,6 +83,10 @@
       "target_condition": [
         "휴관대체"
       ],
+      "equipment_needed": "mat",
+      "equipment_label": "매트 1장",
+      "is_promo_clip": false,
+      "coach_tip": "접영 웨이브의 핵심인 흉추·코어 연동 동작을 매트 위 슈퍼맨·돌핀 웨이브 드릴로 연습해 보세요.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=340&siteCg=OSC1001&sportCg=OSC2001"
     },
     {
@@ -88,6 +104,10 @@
         "휴관대체",
         "시니어"
       ],
+      "equipment_needed": "none",
+      "equipment_label": "맨몸·무층간소음",
+      "is_promo_clip": false,
+      "coach_tip": "수중 관절운동 동작을 지상에서 천천히 따라 하며 어깨·무릎 가동 범위를 유지하는 저부하 루틴입니다.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=262&siteCg=OSC1001&sportCg=OSC2024"
     },
     {
@@ -105,6 +125,10 @@
         "우천대체",
         "휴관대체"
       ],
+      "equipment_needed": "equipment",
+      "equipment_label": "전용 기구 필요",
+      "is_promo_clip": false,
+      "coach_tip": "트램폴린 기본 바운스와 코어 안정 동작입니다. 발목 충격을 줄이려면 무릎을 살짝 굽혀 탄력을 유지하세요.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=292&siteCg=OSC1001&sportCg=OSC2054"
     },
     {
@@ -123,6 +147,10 @@
         "미세먼지대체",
         "혼잡회피"
       ],
+      "equipment_needed": "none",
+      "equipment_label": "맨몸·무층간소음",
+      "is_promo_clip": false,
+      "coach_tip": "의자 등받이를 바(Barre) 삼아 플리에·르르베 동작을 따라 하면 소음 없이 하체 라인과 코어를 단련할 수 있습니다.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=293&siteCg=OSC1001&sportCg=OSC2017"
     },
     {
@@ -142,6 +170,10 @@
         "휴관대체",
         "혼잡회피"
       ],
+      "equipment_needed": "mat",
+      "equipment_label": "매트 1장",
+      "is_promo_clip": false,
+      "coach_tip": "호흡(코로 들이마시고 입으로 내쉬기)과 복부 코어 긴장을 유지하며 무층간소음 매트 필라테스를 진행하세요.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=270&siteCg=OSC1001&sportCg=OSC2003"
     },
     {
@@ -159,6 +191,10 @@
         "우천대체",
         "미세먼지대체"
       ],
+      "equipment_needed": "equipment",
+      "equipment_label": "전용 기구 필요",
+      "is_promo_clip": false,
+      "coach_tip": "실내 사이클이 있다면 안장 높이를 골반에 맞추고 분당 80~100RPM 리듬으로 심폐지구력을 끌어올리세요.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=261&siteCg=OSC1001&sportCg=OSC2022"
     },
     {
@@ -175,8 +211,13 @@
       "target_condition": [
         "우천대체",
         "미세먼지대체",
-        "혼잡회피"
+        "혼잡회피",
+        "휴관대체"
       ],
+      "equipment_needed": "equipment",
+      "equipment_label": "전용 기구 필요",
+      "is_promo_clip": false,
+      "coach_tip": "TRX 스트랩 각도로 체중 부하를 조절하세요. 스트랩이 없다면 문틀 수건 로우·플랭크로 동일 근육을 자극할 수 있습니다.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=343&siteCg=OSC1001&sportCg=OSC2010"
     },
     {
@@ -195,6 +236,10 @@
         "미세먼지대체",
         "휴관대체"
       ],
+      "equipment_needed": "mat",
+      "equipment_label": "매트 1장",
+      "is_promo_clip": false,
+      "coach_tip": "체형 교정과 대근육 밸런스를 잡는 1:1 바디퍼스널 시범 영상입니다. 거울을 보며 좌우 대칭을 확인하세요.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=256&siteCg=OSC1001&sportCg=OSC2055"
     },
     {
@@ -213,6 +258,10 @@
         "우천대체",
         "혼잡회피"
       ],
+      "equipment_needed": "mat",
+      "equipment_label": "매트 1장",
+      "is_promo_clip": false,
+      "coach_tip": "스쿼트·런지·푸시업 복합 근력 루틴입니다. 세트 간 45초 휴식을 지키며 무릎 정렬에 집중하세요.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=344&siteCg=OSC1001&sportCg=OSC2010"
     },
     {
@@ -221,7 +270,7 @@
       "source_pk": "15119388",
       "title": "라인댄스",
       "category": "라인댄스",
-      "duration_min": 15,
+      "duration_min": 20,
       "plan_b_slot": "main",
       "intensity": "저",
       "views": 3225,
@@ -231,6 +280,10 @@
         "미세먼지대체",
         "시니어"
       ],
+      "equipment_needed": "none",
+      "equipment_label": "맨몸·무층간소음",
+      "is_promo_clip": false,
+      "coach_tip": "도구 없이 거실에서 음악 박자에 맞춰 스텝을 밟는 저충격 유산소입니다. 관절 부담 없이 20분 지속 운동에 최적입니다.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=258&siteCg=OSC1001&sportCg=OSC2015"
     },
     {
@@ -248,6 +301,10 @@
         "우천대체",
         "미세먼지대체"
       ],
+      "equipment_needed": "none",
+      "equipment_label": "맨몸·무층간소음",
+      "is_promo_clip": false,
+      "coach_tip": "골반·복부 분리 움직임으로 코어 유연성과 척추 가동성을 높입니다. 발바닥 전체를 바닥에 붙이고 진행하세요.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=259&siteCg=OSC1001&sportCg=OSC2056"
     },
     {
@@ -265,6 +322,10 @@
         "휴관대체",
         "미세먼지대체"
       ],
+      "equipment_needed": "equipment",
+      "equipment_label": "전용 기구 필요",
+      "is_promo_clip": false,
+      "coach_tip": "리포머·캐딜락 등 기구 동작 원리를 익힌 뒤 가정에서는 세라밴드·매트 동작으로 응용해 보세요.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=272&siteCg=OSC1001&sportCg=OSC2003"
     },
     {
@@ -283,6 +344,10 @@
         "미세먼지대체",
         "시니어"
       ],
+      "equipment_needed": "none",
+      "equipment_label": "맨몸·무층간소음",
+      "is_promo_clip": false,
+      "coach_tip": "입문자용 이지 스텝 워밍업입니다. 가벼운 좌우 스텝으로 체온을 올리고 발목·고관절 가동성을 확보하세요.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=304&siteCg=OSC1001&sportCg=OSC2015"
     },
     {
@@ -302,6 +367,10 @@
         "휴관대체",
         "시니어"
       ],
+      "equipment_needed": "mat",
+      "equipment_label": "매트 1장",
+      "is_promo_clip": false,
+      "coach_tip": "운동 직후 경직된 어깨·고관절·햄스트링을 각 20초씩 부드럽게 이완하며 심박수를 안정시키세요.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=268&siteCg=OSC1001&sportCg=OSC2010"
     },
     {
@@ -321,6 +390,10 @@
         "미세먼지대체",
         "휴관대체"
       ],
+      "equipment_needed": "none",
+      "equipment_label": "맨몸·무층간소음",
+      "is_promo_clip": true,
+      "coach_tip": "집콕 생활체육 안내 영상과 함께 전신 기지개·심호흡으로 마무리하고 미지근한 물 한 잔을 보충하세요.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=232&siteCg=OSC1001&sportCg=OSC2004"
     },
     {
@@ -340,6 +413,10 @@
         "미세먼지대체",
         "휴관대체"
       ],
+      "equipment_needed": "none",
+      "equipment_label": "맨몸·무층간소음",
+      "is_promo_clip": true,
+      "coach_tip": "액티브 시니어(Young Old) 활력 캠페인 클립입니다. 시청하며 의자 지지대를 잡고 목·어깨·발목을 가볍게 풀어 주세요.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=240&siteCg=OSC1001&sportCg=OSC2034"
     },
     {
@@ -348,7 +425,7 @@
       "source_pk": "15119388",
       "title": "프리다이빙 영상",
       "category": "프리다이빙",
-      "duration_min": 10,
+      "duration_min": 5,
       "plan_b_slot": "cooldown",
       "intensity": "저",
       "views": 247,
@@ -357,6 +434,10 @@
         "휴관대체",
         "미세먼지대체"
       ],
+      "equipment_needed": "none",
+      "equipment_label": "맨몸·무층간소음",
+      "is_promo_clip": true,
+      "coach_tip": "프리다이빙 복식호흡 리듬(4초 흡기·6초 호기)을 참고해 운동 마무리 심박 안정과 폐활량 이완을 진행하세요.",
       "url": "https://www.ksponco.or.kr/onlinesports/view?mid=b60200000000&c_type=videos&listNo=244&siteCg=OSC1001&sportCg=OSC2001"
     }
   ],
@@ -372,19 +453,19 @@
           "phase": "워밍업",
           "duration_min": 5,
           "video_id": "VID-15119388-304",
-          "coach_tip": "리듬 스텝으로 관절 가동성 확보 (심박수 100~115bpm)"
+          "coach_tip": "입문자용 이지 스텝 워밍업입니다. 가벼운 좌우 스텝으로 체온을 올리고 발목·고관절 가동성을 확보하세요."
         },
         {
           "phase": "메인 강습",
           "duration_min": 20,
           "video_id": "VID-15119388-270",
-          "coach_tip": "코어 안정화·체형교정 중심 매트 필라테스 (무층간소음)"
+          "coach_tip": "호흡(코로 들이마시고 입으로 내쉬기)과 복부 코어 긴장을 유지하며 무층간소음 매트 필라테스를 진행하세요."
         },
         {
           "phase": "쿨다운",
           "duration_min": 5,
           "video_id": "VID-15119388-268",
-          "coach_tip": "헬스테라피 호흡 이완 및 하체·어깨 스트레칭"
+          "coach_tip": "운동 직후 경직된 어깨·고관절·햄스트링을 각 20초씩 부드럽게 이완하며 심박수를 안정시키세요."
         }
       ]
     },
@@ -399,19 +480,19 @@
           "phase": "워밍업",
           "duration_min": 5,
           "video_id": "VID-15119388-240",
-          "coach_tip": "어깨 회전근개 가동성 풀기 및 동적 스트레칭"
+          "coach_tip": "액티브 시니어(Young Old) 활력 캠페인 클립입니다. 시청하며 의자 지지대를 잡고 목·어깨·발목을 가볍게 풀어 주세요."
         },
         {
           "phase": "메인 강습",
           "duration_min": 20,
           "video_id": "VID-15119388-343",
-          "coach_tip": "수영 추진력 유지를 위한 TRX·코어 저항 트레이닝"
+          "coach_tip": "TRX 스트랩 각도로 체중 부하를 조절하세요. 스트랩이 없다면 문틀 수건 로우·플랭크로 동일 근육을 자극할 수 있습니다."
         },
         {
           "phase": "쿨다운",
           "duration_min": 5,
           "video_id": "VID-15119388-244",
-          "coach_tip": "프리다이빙 호흡법 기반 폐활량·심박 안정 정리"
+          "coach_tip": "프리다이빙 복식호흡 리듬(4초 흡기·6초 호기)을 참고해 운동 마무리 심박 안정과 폐활량 이완을 진행하세요."
         }
       ]
     },
@@ -426,19 +507,19 @@
           "phase": "워밍업",
           "duration_min": 5,
           "video_id": "VID-15119388-240",
-          "coach_tip": "의자 지지대 활용 무릎·발목 부드러운 관절 풀기"
+          "coach_tip": "액티브 시니어(Young Old) 활력 캠페인 클립입니다. 시청하며 의자 지지대를 잡고 목·어깨·발목을 가볍게 풀어 주세요."
         },
         {
           "phase": "메인 강습",
           "duration_min": 20,
           "video_id": "VID-15119388-258",
-          "coach_tip": "즐거운 음악과 함께하는 저충격 라인댄스 유산소"
+          "coach_tip": "도구 없이 거실에서 음악 박자에 맞춰 스텝을 밟는 저충격 유산소입니다. 관절 부담 없이 20분 지속 운동에 최적입니다."
         },
         {
           "phase": "쿨다운",
           "duration_min": 5,
           "video_id": "VID-15119388-232",
-          "coach_tip": "집콕 전신 이완 체조 및 수분 보충 마무리"
+          "coach_tip": "집콕 생활체육 안내 영상과 함께 전신 기지개·심호흡으로 마무리하고 미지근한 물 한 잔을 보충하세요."
         }
       ]
     }

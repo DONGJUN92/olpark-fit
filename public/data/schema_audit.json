@@ -1,5 +1,6 @@
 {
   "generated_at": "2026-11-29T06:00:00+09:00",
+  "reference_date": "2026-11-29",
   "catalog_note": "공고문 기준 개방 공공데이터 57종(2026년 11월 포털 실측 58종)",
   "total_logical_groups": 12,
   "total_portal_pks": 15,
@@ -45,7 +46,7 @@
       ],
       "column_count": 13,
       "validation_status": "PASS",
-      "validation_note": "활성 고유강좌 1384건 중 2026 활성 1347건 추출 (테니스·실내축구 거점 자동 분리)",
+      "validation_note": "현행 유효 강좌 1342건 추출 (만료 5건·좀비/폐강 1건 제외, 테니스·실내축구 자동 분리)",
       "schema_adapter_rule": "수강금액→fee_krw, 수강시간(HH:MM-HH:MM)→start/end_time, 종목→category, 수강시작일/종료일→period"
     },
     {
@@ -109,7 +110,7 @@
       ],
       "column_count": 13,
       "validation_status": "PASS",
-      "validation_note": "복합기간 컬럼('시작종료일자') 파싱 및 틸드(~) 시간 정규화 통과 (활성 296건)",
+      "validation_note": "복합기간 파싱·폐강좀비(16건)·만료(15건)·0분강좌(0건) 제외 → 현행 유효 278건",
       "schema_adapter_rule": "강좌금액→fee_krw, 시작종료시간(HH:MM~HH:MM)→start/end_time, 강좌코드명→category, 시작종료일자(split '~')→period"
     },
     {
@@ -143,7 +144,7 @@
       ],
       "column_count": 13,
       "validation_status": "PASS",
-      "validation_note": "복합기간 컬럼('시작종료일자') 파싱 및 틸드(~) 시간 정규화 통과 (활성 455건)",
+      "validation_note": "복합기간 파싱·폐강좀비(198건)·만료(76건)·0분강좌(1건) 제외 → 현행 유효 350건",
       "schema_adapter_rule": "강좌금액→fee_krw, 시작종료시간(HH:MM~HH:MM)→start/end_time, 강좌코드명→category, 시작종료일자(split '~')→period"
     },
     {
@@ -176,8 +177,8 @@
       ],
       "column_count": 12,
       "validation_status": "WARN",
-      "validation_note": "원본 CSV 내 구분자 더미행(★★★★★ 등) 60건 및 하이픈 시간포맷 감지 → 스키마 어댑터 자동 정제 완료",
-      "schema_adapter_rule": "금액→fee_krw, 시작종료시간(HH:MM-HH:MM)→start/end_time, 종목→category, 구분자 더미행(★) 자동 제외"
+      "validation_note": "구분자 더미행(60행)·폐강좀비(51건)·만료(46건) 자동 정제 완료 → 현행 유효 305건",
+      "schema_adapter_rule": "금액→fee_krw, 시작종료시간(HH:MM-HH:MM)→start/end_time, 종목→category, 구분자 더미행(★)·폐강좀비 자동 제외"
     },
     {
       "logical_group_id": "G03",
@@ -281,7 +282,7 @@
       "column_count": 5,
       "validation_status": "PASS",
       "validation_note": "실제 KSPO&CO 온라인강습 URL 56건 전수 유효성 검증 완료",
-      "schema_adapter_rule": "순번+제목+조회수+링크주소 → videos.json (Plan B 30분 홈트 매핑)"
+      "schema_adapter_rule": "순번+제목+조회수+링크주소 → videos.json (Plan B 30분 홈트·장비/코치팁 매핑)"
     },
     {
       "logical_group_id": "G07",
@@ -316,7 +317,7 @@
       ],
       "column_count": 15,
       "validation_status": "PASS",
-      "validation_note": "KCISA Dublin-Core XML 스키마 검증 완료 → 매일 06:00 1일 1회 배치 LLM 구조화 캐시",
+      "validation_note": "KCISA Dublin-Core XML 스키마 및 엔드포인트 검증 완료 → 매일 06:00 1일 1회 배치 캐시",
       "schema_adapter_rule": "XML(title, regDate, description) → 룰 1차 필터 + 경량 LLM JSON 분류(ai_category/severity/summary)"
     },
     {
@@ -352,7 +353,7 @@
       ],
       "column_count": 15,
       "validation_status": "PASS",
-      "validation_note": "KCISA Dublin-Core XML 스키마 검증 완료 → 매일 06:00 1일 1회 배치 LLM 구조화 캐시",
+      "validation_note": "KCISA Dublin-Core XML 스키마 및 엔드포인트 검증 완료 → 매일 06:00 1일 1회 배치 캐시",
       "schema_adapter_rule": "XML(title, regDate, description) → 룰 1차 필터 + 경량 LLM JSON 분류(ai_category/severity/summary)"
     },
     {
@@ -388,7 +389,7 @@
       ],
       "column_count": 15,
       "validation_status": "PASS",
-      "validation_note": "KCISA Dublin-Core XML 스키마 검증 완료 → 매일 06:00 1일 1회 배치 LLM 구조화 캐시",
+      "validation_note": "KCISA Dublin-Core XML 스키마 및 엔드포인트 검증 완료 → 매일 06:00 1일 1회 배치 캐시",
       "schema_adapter_rule": "XML(title, regDate, description) → 룰 1차 필터 + 경량 LLM JSON 분류(ai_category/severity/summary)"
     },
     {
@@ -424,7 +425,7 @@
       ],
       "column_count": 15,
       "validation_status": "PASS",
-      "validation_note": "KCISA Dublin-Core XML 스키마 검증 완료 → 매일 06:00 1일 1회 배치 LLM 구조화 캐시",
+      "validation_note": "KCISA Dublin-Core XML 스키마 및 엔드포인트 검증 완료 → 매일 06:00 1일 1회 배치 캐시",
       "schema_adapter_rule": "XML(title, regDate, description) → 룰 1차 필터 + 경량 LLM JSON 분류(ai_category/severity/summary)"
     },
     {
@@ -460,7 +461,7 @@
       ],
       "column_count": 15,
       "validation_status": "PASS",
-      "validation_note": "KCISA Dublin-Core XML 스키마 검증 완료 → 매일 06:00 1일 1회 배치 LLM 구조화 캐시",
+      "validation_note": "KCISA Dublin-Core XML 스키마 및 엔드포인트 검증 완료 → 매일 06:00 1일 1회 배치 캐시",
       "schema_adapter_rule": "XML(title, regDate, description) → 룰 1차 필터 + 경량 LLM JSON 분류(ai_category/severity/summary)"
     },
     {
@@ -496,7 +497,7 @@
       ],
       "column_count": 15,
       "validation_status": "PASS",
-      "validation_note": "KCISA Dublin-Core XML 스키마 검증 완료 → 매일 06:00 1일 1회 배치 LLM 구조화 캐시",
+      "validation_note": "KCISA Dublin-Core XML 스키마 및 엔드포인트 검증 완료 → 매일 06:00 1일 1회 배치 캐시",
       "schema_adapter_rule": "XML(title, regDate, description) → 룰 1차 필터 + 경량 LLM JSON 분류(ai_category/severity/summary)"
     }
   ],
@@ -520,7 +521,7 @@
     {
       "id": "EXT-03",
       "provider": "한국환경공단 (에어코리아)",
-      "name": "대기오염정보 조회서비스 (PM2.5/PM10)",
+      "name": "대기오염정보 조회서비스 (PM2.5/PM10 · 공식 기준 좋음 0~15 / 보통 16~35 / 나쁨 36~75 / 매우나쁨 76+)",
       "cycle": "실시간(1시간)",
       "join_key": "권역 측정소(송파구/분당구/일산동구) × 시간대",
       "status": "PASS"
@@ -549,7 +550,7 @@
       "pk_15101610_olympic_pool": "시작종료시간 (HH:MM~HH:MM)",
       "pk_15114776_ilsan": "시작종료시간 (HH:MM~HH:MM)",
       "pk_15118652_bundang": "시작종료시간 (HH:MM-HH:MM)",
-      "adapter_action": "정규식 [-~] 통합 파서로 HH:MM 24시간제 통일"
+      "adapter_action": "정규식 [-~] 통합 파서 + 0분 이상강좌(start==end) 자동 차단"
     },
     {
       "canonical_field": "period_start / period_end",
@@ -557,15 +558,15 @@
       "pk_15101610_olympic_pool": "시작종료일자 (YYYY-MM-DD~YYYY-MM-DD)",
       "pk_15114776_ilsan": "시작종료일자 (YYYY-MM-DD~YYYY-MM-DD)",
       "pk_15118652_bundang": "시작일 / 종료일",
-      "adapter_action": "단일·복합 컬럼 분기 파싱 + 9999-12-31 영구강좌 판별"
+      "adapter_action": "단일·복합 컬럼 분기 파싱 + 기준일 이전 만료강좌 자동 제외"
     },
     {
       "canonical_field": "target_group (수강대상)",
       "pk_15110953_olympic_sports": "수강대상 (일부 공란)",
       "pk_15101610_olympic_pool": "강습반",
       "pk_15114776_ilsan": "강습반",
-      "pk_15118652_bundang": "강습반 (+ ★더미행 혼재)",
-      "adapter_action": "구분자 더미행(★) 자동 필터링 + 강좌명 연령 보완"
+      "pk_15118652_bundang": "강습반 (+ ★더미행·폐강행 혼재)",
+      "adapter_action": "폐강 이력 좀비강좌 전수 격리 + 어린이/여성전용/주말 불리언 정규화"
     }
   ],
   "detected_diffs": [
@@ -752,7 +753,7 @@
       "center_name": "올림픽스포츠센터"
     }
   ],
-  "total_diffs_detected_2026": 119,
+  "total_diffs_detected_2026": 94,
   "ops_telemetry_2028": {
     "architecture_mode": "2-Tier 서버리스 정적호스팅 + 1일 1회 배치 캐싱 (2026.12~2028.12 무중단)",
     "llm_batch_schedule": "매일 06:00 KST 1회 증분 배치 (신규 공지 평균 3~8건/일)",
@@ -772,7 +773,8 @@
       "license": "MIT / Apache-2.0",
       "clause_compliance": "참가 서약서 제6조 (원천 개발 소스 제공 및 2028년 서비스 유지)",
       "packaging": [
-        "Node.js 무의존 server.js",
+        "Node.js 무의존 local-server.js",
+        "Vercel Serverless api/*.js",
         "Dockerfile",
         "vercel.json",
         ".env.example",

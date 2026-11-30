@@ -19,7 +19,7 @@
 
 3. **AI 국민체력100 강좌 매칭 & 주간 루틴 코치 (`ai-coach`)**
    - 연령대, 국민체력100 등급(1~3등급/참가/시니어), 운동 목적, 월 예산 상한, 선호 거점, 가능 시간대 + 자연어 AI 질문 기반 하이브리드 매칭
-   - 실제 5대 거점 강좌 데이터(`data/courses.json`)를 실시간 필터링하여 **TOP 3 맞춤 강좌 카드**(매칭률 %, 수강료, 시간표, 정원, 마감 위험도, 국민체력100 처방 근거, 대안 강좌) 및 **맞춤 주간 5일 운동 루틴표** 생성
+   - 실제 5대 거점 현행 개설 강좌 전수 인덱스(`public/data/courses_index.json`, **2,275건**) 및 큐레이션(`public/data/courses.json`)을 실시간 필터링하여 **TOP 3 맞춤 강좌 카드**(매칭률 %, 수강료, 시간표, 정원, 마감 위험도, 공식 수강신청 링크, 국민체력100 처방 근거, 대안 강좌) 및 **맞춤 주간 5일 운동 루틴표** 생성
 
 4. **운동 이탈 방지 Plan B — 원클릭 30분 대체 홈트 (`plan-b`)**
    - 우천·미세먼지·수질점검 휴관·피크 혼잡 감지 시 자동 전환
@@ -65,9 +65,9 @@ npm start
 ```
 
 ### API 엔드포인트 확인
-- `GET /api/health` — 서버 상태 및 데이터셋 로드 여부
-- `GET /api/datasets` — 12종 데이터셋 인벤토리 및 스키마 검증 리포트
-- `GET /api/live-proxy?pk=15056513` — `DATA_GO_KR_API_KEY` 설정 시 실 API 호출(24시간 캐시), 미설정 시 검증 스냅샷 반환
+- `GET /api/health` — 서버 상태 및 7종 데이터셋 로드 여부(`datasets_ready: "7/7"`)
+- `GET /api/datasets` — 12종 데이터셋 인벤토리(7종 JSON 레코드 집계) 및 스키마 검증 리포트
+- `GET /api/live-proxy?pk=<PK>` — 6종 허용 KCISA PK(`15056513`, `15059122`, `15059528`, `15059219`, `15059479`, `15057697`) 프록시 (`DATA_GO_KR_API_KEY` 설정 시 실 API 호출·24시간 캐시, 미설정 시 검증 스냅샷 반환)
 
 ### Docker 컨테이너 배포 (기관 내부망 / 클라우드 이관용)
 ```bash
@@ -90,7 +90,7 @@ olpark-fit-webapp/
 │   ├── favicon.svg         # KSPO&CO 브랜드 SVG 파비콘
 │   ├── assets/
 │   │   └── main.js         # 지도 보드, 예상혼잡 히트맵, AI 강좌매칭, Plan B 타이머, Diff 모니터
-│   └── data/               # data.go.kr 실측·검증 기반 6종 정제 JSON 데이터셋
+│   └── data/               # data.go.kr 실측·검증 기반 7종 정제 JSON (현행 강좌 전수 2,275건 포함)
 ├── api/                    # Vercel Serverless Functions (/api/health, /api/datasets, /api/live-proxy)
 ├── lib/                    # 서버리스 API 공용 유틸리티 (Zero-dependency)
 ├── scripts/

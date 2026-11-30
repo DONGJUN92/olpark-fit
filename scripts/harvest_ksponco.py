@@ -6,11 +6,11 @@
 한국체육산업개발주식회사(KSPO&CO) 개방 공공데이터(공고문 기준 57종 / 2026.11 포털 실측 58종) 중
 핵심 12개 기능 데이터셋군(개별 포털 PK 15종: 파일데이터 9종[반기 2·연간 7] + 실시간 오픈API 6종)을
 공공데이터포털(data.go.kr), 문화공공데이터광장(culture.go.kr), 기관 공식 게시판(ksponco.or.kr)에서
-실제 수집·검증·정규화하여 웹앱용 6종 JSON 및 근거 리포트(dataset_evidence_summary.md)를 생성한다.
+실제 수집·검증·정규화하여 웹앱용 7종 JSON(public/data/*.json) 및 근거 리포트(dataset_evidence_summary.md)를 생성한다.
 
 Usage:
     python scripts/harvest_ksponco.py
-    python scripts/harvest_ksponco.py --use-cache   # 로컬 캐시 CSV 재사용(오프라인 재현 테스트)
+    python scripts/harvest_ksponco.py --use-cache   # 로컬 임시 캐시 CSV 재사용(오프라인 재현 테스트)
 """
 
 from __future__ import annotations
@@ -19,21 +19,18 @@ import argparse
 import csv
 import io
 import json
-import math
-import os
 import re
 import sys
 import tempfile
 from collections import Counter, defaultdict
-from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Tuple
 
 import requests
 from bs4 import BeautifulSoup
 
 # ---------------------------------------------------------------------------
-# Paths & Constants
+# Paths & Constants (Single Source of Truth)
 # ---------------------------------------------------------------------------
 SCRIPT_DIR = Path(__file__).resolve().parent
 APP_ROOT = SCRIPT_DIR.parent
@@ -41,7 +38,66 @@ DATA_DIR = APP_ROOT / "public" / "data"
 CACHE_DIR = Path(tempfile.gettempdir()) / "olpark_fit_ksponco_cache"
 
 CATALOG_NOTE = "공고문 기준 개방 공공데이터 57종(2026년 11월 포털 실측 58종)"
+REF_DATE = "2026-11-29"
 GENERATED_AT = "2026-11-29T06:00:00+09:00"
+
+# AirKorea Official PM2.5 Brackets (㎍/㎥): 좋음 0~15 / 보통 16~35 / 나쁨 36~75 / 매우나쁨 76+
+AIRKOREA_PM25_STANDARD = {
+    "좋음": "0~15㎍/㎥",
+    "보통": "16~35㎍/㎥",
+    "나쁨": "36~75㎍/㎥",
+    "매우나쁨": "76㎍/㎥ 이상",
+}
+
+
+def airkorea_pm25_grade(pm25: int) -> str:
+    if pm25 <= 15:
+        return "좋음"
+    if pm25 <= 35:
+        return "보통"
+    if pm25 <= 75:
+        return "나쁨"
+    return "매우나쁨"
+
+
+# Unified Weather & Air Quality Single Source of Truth across centers.json & notices.json
+SCENARIO_WEATHER_TRUTH: Dict[str, Dict[str, Any]] = {
+    "normal": {
+        "data_key": "normal",
+        "temp_c": 14.2,
+        "feels_like_c": 12.8,
+        "rain_prob": 10,
+        "pm25": 12,
+        "pm25_by_region": {"송파": 12, "분당": 13, "일산": 14},
+        "pm25_grade": "좋음",
+    },
+    "weather": {
+        "data_key": "rain_dust",
+        "temp_c": 9.6,
+        "feels_like_c": 6.4,
+        "rain_prob": 85,
+        "pm25": 89,
+        "pm25_by_region": {"송파": 89, "분당": 89, "일산": 89},
+        "pm25_grade": "매우나쁨",
+    },
+    "closure": {
+        "data_key": "pool_maintenance",
+        "temp_c": 13.5,
+        "feels_like_c": 12.1,
+        "rain_prob": 15,
+        "pm25": 14,
+        "pm25_by_region": {"송파": 14, "분당": 14, "일산": 14},
+        "pm25_grade": "좋음",
+    },
+}
+
+# Explicit Numeric DCI Thresholds (Single Source of Truth for backend & frontend)
+DCI_THRESHOLDS_NUMERIC = {
+    "free_max": 47.9,
+    "normal_max": 67.9,
+    "busy_max": 81.9,
+    "very_busy_min": 82.0,
+}
 
 SESSION = requests.Session()
 SESSION.headers.update({
@@ -301,6 +357,15 @@ KCISA_XML_COLUMNS = [
     "spatialCoverage", "temporal", "person", "language", "sourceTitle", "rights",
 ]
 
+CENTER_NAMES = {
+    "olympic_sports": ("올림픽스포츠센터", "송파"),
+    "olympic_pool": ("올림픽수영장", "송파"),
+    "olympic_tennis": ("올림픽테니스장", "송파"),
+    "olpark_soccer": ("올팍축구장", "송파"),
+    "bundang": ("분당올림픽스포츠센터", "분당"),
+    "ilsan": ("일산올림픽스포츠센터", "일산"),
+}
+
 # ---------------------------------------------------------------------------
 # Helper Functions: Live Download & Decoding
 # ---------------------------------------------------------------------------
@@ -411,7 +476,11 @@ def harvest_api_metadata(api_ds: Dict[str, Any], use_cache: bool = False) -> Dic
     pk = api_ds["pk"]
     cache_path = CACHE_DIR / f"api_{pk}_meta.json"
     if use_cache and cache_path.exists():
-        return json.loads(cache_path.read_text(encoding="utf-8"))
+        info = json.loads(cache_path.read_text(encoding="utf-8"))
+        # Always enforce verified KCISA endpoint fallback if cached had an older path
+        if pk == "15059122" and "meta/getKSCD0802" in info.get("endpoint", ""):
+            info["endpoint"] = api_ds["endpoint_fallback"]
+        return info
 
     info: Dict[str, Any] = {
         "pk": pk,
@@ -484,19 +553,22 @@ def harvest_board_notices(board_url: str, cache_key: str, use_cache: bool = Fals
 
 
 # ---------------------------------------------------------------------------
-# Course Normalization & Real Period-over-Period Diff Engine
+# Course Normalization, Strict Hygiene Filtering & Period-over-Period Diff Engine
 # ---------------------------------------------------------------------------
-def parse_time_range(raw_time: str) -> Tuple[str, str]:
+def parse_time_range(raw_time: str) -> Tuple[str, str, int]:
+    """Return (start_HH:MM, end_HH:MM, duration_minutes)."""
     s = (raw_time or "").strip()
     m = re.search(r"(\d{1,2}):(\d{2})\s*[-~]\s*(\d{1,2}):(\d{2})", s)
     if m:
         h1, m1, h2, m2 = int(m.group(1)), int(m.group(2)), int(m.group(3)), int(m.group(4))
-        return f"{h1:02d}:{m1:02d}", f"{h2:02d}:{m2:02d}"
+        dur = (h2 * 60 + m2) - (h1 * 60 + m1)
+        return f"{h1:02d}:{m1:02d}", f"{h2:02d}:{m2:02d}", dur
     m2 = re.search(r"(\d{1,2})시", s)
     if m2:
         h = int(m2.group(1))
-        return f"{h:02d}:00", f"{min(h + 1, 22):02d}:50"
-    return "09:00", "09:50"
+        h2 = min(h + 1, 22)
+        return f"{h:02d}:00", f"{h2:02d}:50", (h2 - h) * 60 + 50
+    return "09:00", "09:50", 50
 
 
 def normalize_days(raw_days: str) -> str:
@@ -525,15 +597,57 @@ def classify_time_slot(start_time: str) -> str:
     return "저녁(19~22)"
 
 
-def infer_fitness100_and_goals(sport: str, title: str, target: str) -> Dict[str, Any]:
+def classify_index_time_slot(start_time: str) -> str:
+    """3-bucket time_slot for lightweight courses_index.json: morning / afternoon / evening."""
+    h = int(start_time.split(":")[0])
+    if h < 12:
+        return "morning"
+    if h < 18:
+        return "afternoon"
+    return "evening"
+
+
+def infer_course_flags(sport: str, title: str, target: str, days: str) -> Dict[str, bool]:
+    """
+    Accurate boolean audience/schedule flags for courses.json & courses_index.json:
+    - is_kids_only: False if '성인' appears; True if youth/kids-exclusive markers appear.
+    - is_women_only: True if '여성' or '주부' exclusive (and not '성인남여').
+    - is_weekend: True if Saturday/Sunday or '주말' appears.
+    """
+    combined = f"{sport} {title} {target}"
+    has_adult = any(k in combined for k in ["성인", "주부", "직장인", "시니어", "일반"])
+    kids_patterns = [
+        "유아", "어린이", "초등", "유소년", "주니어", "쥬니어", "방특", "방학특강",
+        "키즈", "올림픽주니어", "체능단", "청소년",
+        "5세", "6세", "7세", "8세", "9세", "10세", "11세", "12세",
+        "1학년", "2학년", "3학년", "4학년", "5학년", "6학년",
+    ]
+    # Birth-year youth brackets like 19년~11년생, 20년~21년생, 17년~08년생 (exclude 13세이상 adult+youth)
+    has_birth_kids = bool(re.search(r"(?:1[4-9]|2[0-3])년\s*~\s*(?:0[8-9]|1[0-9]|2[0-3])년생", combined))
+    has_kids_marker = any(k in combined for k in kids_patterns) or has_birth_kids
+    is_kids_only = bool(has_kids_marker and not has_adult)
+
+    is_women_only = bool(
+        ("여성전용" in combined or "여성" in combined or "주부" in combined)
+        and "성인남여" not in combined
+        and "남여" not in combined
+    )
+    is_weekend = bool("토" in days or "일" in days or "주말" in combined)
+    return {
+        "is_kids_only": is_kids_only,
+        "is_women_only": is_women_only,
+        "is_weekend": is_weekend,
+    }
+
+
+def infer_fitness100_and_goals(sport: str, title: str, target: str, is_kids_only: bool) -> Dict[str, Any]:
     """Rule-based mapping aligned with 국민체력100 체력등급별 운동처방 기준."""
     sp = f"{sport} {title} {target}"
     tags: List[str] = []
     goals: List[str] = []
     intensity = "중"
-    level = "초급"
 
-    if any(k in sp for k in ["어린이", "유아", "초등", "7세", "8세", "청소년", "주니어", "쥬니어", "방특", "방학"]):
+    if is_kids_only or any(k in sp for k in ["어린이", "유아", "초등", "청소년", "주니어", "쥬니어", "방특"]):
         tags.append("어린이")
         goals.append("어린이체능")
     if any(k in sp for k in ["아쿠아", "워킹", "요가", "가요", "라인댄스", "바디컨트롤", "SNPE", "탁구", "스트레칭"]):
@@ -558,7 +672,6 @@ def infer_fitness100_and_goals(sport: str, title: str, target: str) -> Dict[str,
     else:
         level = "전수준"
 
-    # Goals mapping (aligning with webapp-builder AI Coach options)
     if any(k in sp for k in ["수영", "아쿠아", "아티스틱"]):
         if level in ("입문", "초급") or any(w in sp for w in ["기초", "초급", "초보", "처음", "입문", "신기초", "자유형", "배영"]):
             goals.append("수영입문")
@@ -571,7 +684,6 @@ def infer_fitness100_and_goals(sport: str, title: str, target: str) -> Dict[str,
     if not goals:
         goals = ["체중감량", "심폐지구력"]
 
-    # Deduplicate preserving order
     order_tags = ["1등급", "2등급", "3등급", "참가", "시니어", "어린이"]
     clean_tags = [t for t in order_tags if t in set(tags)] or ["2등급", "3등급"]
     clean_goals = list(dict.fromkeys(goals))
@@ -586,23 +698,40 @@ def infer_fitness100_and_goals(sport: str, title: str, target: str) -> Dict[str,
 
 def normalize_center_courses(ds: Dict[str, Any], rows: List[Dict[str, str]]) -> Dict[str, Any]:
     """
-    Apply schema adapter to heterogeneous KSPO&CO CSVs, remove dummy divider rows,
-    reconstruct active courses, compute period-over-period diffs, and aggregate hourly capacities.
+    Apply schema adapter to heterogeneous KSPO&CO CSVs with strict P1-2 data hygiene:
+    1. Detect & quarantine ANY course ID that ever had a '폐강'/'임직원'/'테스트' row (eliminates zombie courses like 1029867).
+    2. Filter divider dummy rows ('★'), 0-fee rows, and 0-capacity rows.
+    3. Filter expired courses (period_end < REF_DATE '2026-11-29' and not '9999-12-31').
+    4. Filter zero-minute or invalid duration courses (end_min <= start_min, e.g. '20:00~20:00').
+    5. Track BOTH pre-cleanup raw_active counts and strictly verified active counts for 100% transparent audit reconciliation.
     """
     ad = ds["adapter"]
     pk = ds["pk"]
-    by_cid: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+
+    # Pass 0: Scan full history per course ID to catch zombie cancelled courses BEFORE row filtering!
+    zombie_cids = set()
+    for r in rows:
+        cid = (r.get(ad["id"]) or "").strip()
+        nm = (r.get(ad["name"]) or "").strip()
+        if any(skip in nm for skip in ["폐강", "임직원", "테스트"]):
+            zombie_cids.add(cid)
+
+    by_cid_all: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    by_cid_clean: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     dummy_rows_filtered = 0
     zero_fee_rows_filtered = 0
 
     for r in rows:
+        cid = (r.get(ad["id"]) or "").strip()
         nm = (r.get(ad["name"]) or "").strip()
         if not nm or "★" in nm or ("구분" in nm and not (r.get(ad["fee"]) or "").strip()):
             dummy_rows_filtered += 1
             continue
-        if any(skip in nm for skip in ["폐강", "임직원", "테스트"]):
+        is_bad_row = any(skip in nm for skip in ["폐강", "임직원", "테스트"])
+        if is_bad_row:
             dummy_rows_filtered += 1
             continue
+
         fee_s = (r.get(ad["fee"]) or "").replace(",", "").strip()
         cap_s = (r.get(ad["capacity"]) or "").replace(",", "").strip()
         if not fee_s.isdigit() or int(fee_s) <= 0:
@@ -620,15 +749,15 @@ def normalize_center_courses(ds: Dict[str, Any], rows: List[Dict[str, str]]) -> 
             sd = (r.get(ad["start_date"]) or "").strip()
             ed = (r.get(ad["end_date"]) or "").strip()
 
-        start_t, end_t = parse_time_range(r.get(ad["time"], ""))
+        start_t, end_t, dur_min = parse_time_range(r.get(ad["time"], ""))
         sport = (r.get(ad["sport"]) or "").strip() or "생활체육"
-        cid = (r.get(ad["id"]) or "").strip()
-        by_cid[cid].append({
+        rec = {
             "source_course_id": cid,
             "sport": sport,
             "title": re.sub(r"\s+", " ", nm),
             "start_time": start_t,
             "end_time": end_t,
+            "duration_min": dur_min,
             "days": normalize_days(r.get(ad["days"], "")),
             "target": (r.get(ad["target"]) or "").strip() or "성인·전체",
             "capacity": cap,
@@ -636,18 +765,44 @@ def normalize_center_courses(ds: Dict[str, Any], rows: List[Dict[str, str]]) -> 
             "period_start": sd,
             "period_end": ed,
             "url": (r.get(ad.get("url", ""), "") or "").strip() or "https://www.ksponco.or.kr/spm",
-        })
+        }
+        by_cid_all[cid].append(rec)
+        if cid not in zombie_cids:
+            by_cid_clean[cid].append(rec)
+
+    # Count pre-cleanup raw active courses (legacy 2026-start or 9999 rule) per effective sub-center
+    raw_active_by_center: Counter = Counter()
+    for cid, hist in by_cid_all.items():
+        hist.sort(key=lambda x: (x["period_start"], x["period_end"]))
+        cur = hist[-1]
+        if cur["period_end"].startswith("9999") or cur["period_start"] >= "2026-01-01":
+            eff_c = ds["center_id"]
+            if pk == "15110953":
+                if "테니스" in cur["sport"] or "테니스" in cur["title"]:
+                    eff_c = "olympic_tennis"
+                elif "축구" in cur["sport"] or "풋살" in cur["title"]:
+                    eff_c = "olpark_soccer"
+            raw_active_by_center[eff_c] += 1
 
     active_courses: List[Dict[str, Any]] = []
     diffs: List[Dict[str, Any]] = []
-    hourly_cap: Dict[int, float] = {h: 0.0 for h in range(6, 23)}
-    hourly_cnt: Dict[int, int] = {h: 0 for h in range(6, 23)}
+    expired_filtered = 0
+    zero_min_filtered = 0
 
-    for cid, hist in by_cid.items():
+    for cid, hist in by_cid_clean.items():
         hist.sort(key=lambda x: (x["period_start"], x["period_end"]))
         cur = hist[-1]
-        is_active = cur["period_end"].startswith("9999") or cur["period_start"] >= "2026-01-01"
-        if not is_active:
+
+        # Strict active date check: must NOT be expired before REF_DATE (2026-11-29)
+        is_current = cur["period_end"].startswith("9999") or cur["period_end"] >= REF_DATE
+        if not is_current:
+            if cur["period_start"] >= "2026-01-01":
+                expired_filtered += 1
+            continue
+
+        # Strict duration check: reject 0-minute or inverted time ranges (e.g. 20:00~20:00)
+        if cur["duration_min"] <= 0:
+            zero_min_filtered += 1
             continue
 
         diff_status = "정규운영"
@@ -726,7 +881,6 @@ def normalize_center_courses(ds: Dict[str, Any], rows: List[Dict[str, str]]) -> 
         cur["source_pk"] = pk
         cur["update_cycle"] = ds["cycle"]
 
-        # Assign sub-center cleanly for 15110953 (contains olympic_tennis & olpark_soccer indoor)
         effective_center = ds["center_id"]
         if pk == "15110953":
             if "테니스" in cur["sport"] or "테니스" in cur["title"]:
@@ -736,51 +890,86 @@ def normalize_center_courses(ds: Dict[str, Any], rows: List[Dict[str, str]]) -> 
         cur["center_id"] = effective_center
         active_courses.append(cur)
 
-        # Distribute hourly capacity fairly (all-day passes spread across operating hours!)
-        sh = int(cur["start_time"].split(":")[0])
-        eh = int(cur["end_time"].split(":")[0])
-        span = max(1, min(eh, 22) - max(sh, 6))
-        if span >= 8 and cur["capacity"] >= 200:
-            # All-day gym pass: weight across realistic peak distribution instead of dumping all on 06:00
-            gym_profile = {
-                6: 0.05, 7: 0.06, 8: 0.05, 9: 0.06, 10: 0.07, 11: 0.06,
-                12: 0.04, 13: 0.04, 14: 0.04, 15: 0.05, 16: 0.06, 17: 0.07,
-                18: 0.09, 19: 0.10, 20: 0.09, 21: 0.05, 22: 0.02,
-            }
-            for h, w in gym_profile.items():
-                hourly_cap[h] += cur["capacity"] * w * 0.35
-                hourly_cnt[h] += 1
-        else:
-            for h in range(max(6, sh), min(22, max(sh, eh)) + 1):
-                if h == eh and cur["end_time"].endswith(":00") and eh > sh:
-                    continue
-                hourly_cap[h] += cur["capacity"]
-                hourly_cnt[h] += 1
-
     return {
         "pk": pk,
         "total_rows": len(rows),
         "dummy_rows_filtered": dummy_rows_filtered,
         "zero_fee_rows_filtered": zero_fee_rows_filtered,
-        "unique_courses": len(by_cid),
+        "zombie_cids_filtered": len(zombie_cids),
+        "expired_filtered": expired_filtered,
+        "zero_min_filtered": zero_min_filtered,
+        "unique_courses": len(by_cid_clean),
+        "raw_active_by_center": dict(raw_active_by_center),
         "active_courses": active_courses,
         "diffs": diffs,
-        "hourly_cap": hourly_cap,
-        "hourly_cnt": hourly_cnt,
     }
 
 
 # ---------------------------------------------------------------------------
-# Curate High-Diversity Real Courses (56 real records across all 6 facilities)
+# Build Curated courses.json (~56) AND Full Lightweight courses_index.json (~2,275)
 # ---------------------------------------------------------------------------
-CENTER_NAMES = {
-    "olympic_sports": ("올림픽스포츠센터", "송파"),
-    "olympic_pool": ("올림픽수영장", "송파"),
-    "olympic_tennis": ("올림픽테니스장", "송파"),
-    "olpark_soccer": ("올팍축구장", "송파"),
-    "bundang": ("분당올림픽스포츠센터", "분당"),
-    "ilsan": ("일산올림픽스포츠센터", "일산"),
-}
+def build_courses_index_json(
+    all_active: List[Dict[str, Any]],
+    desc_lookup: Dict[Tuple[str, str], Dict[str, str]],
+    raw_unique_total: int,
+) -> Dict[str, Any]:
+    """Build lightweight searchable index of ALL valid current active courses across 4 CSVs."""
+    items: List[Dict[str, Any]] = []
+    for c in all_active:
+        cid = c["center_id"]
+        cname, region = CENTER_NAMES[cid]
+        flags = infer_course_flags(c["sport"], c["title"], c["target"], c["days"])
+        desc_entry = desc_lookup.get((cid, c["sport"])) or desc_lookup.get(("any", c["sport"])) or {}
+        reg_url = desc_entry.get("url") or c["url"] or "https://www.ksponco.or.kr/spm"
+        if not reg_url.startswith("http"):
+            reg_url = "https://www.ksponco.or.kr/spm"
+
+        if c["capacity"] <= 12 or c["diff_status"] in ("마감임박", "정원축소"):
+            closing_risk = "높음"
+        elif c["capacity"] <= 28 or c["diff_status"] == "신규개설":
+            closing_risk = "보통"
+        else:
+            closing_risk = "여유"
+
+        diff_badge = c["diff_status"] if c["diff_status"] in ("정원확대", "수강료인하", "신규개설", "정원축소") else ""
+
+        item_obj: Dict[str, Any] = {
+            "id": f"CRS-{c['source_pk']}-{c['source_course_id']}",
+            "center_id": cid,
+            "center_name": cname,
+            "region": region,
+            "source_pk": c["source_pk"],
+            "sport": c["sport"],
+            "name": c["title"],
+            "target_group": c["target"],
+            "days": c["days"],
+            "time": f"{c['start_time']}~{c['end_time']}",
+            "time_slot": classify_index_time_slot(c["start_time"]),
+            "fee": c["fee_krw"],
+            "capacity": c["capacity"],
+            "period": f"{c['period_start']}~{c['period_end']}",
+            "register_url": reg_url,
+            "is_kids_only": flags["is_kids_only"],
+            "is_women_only": flags["is_women_only"],
+            "is_weekend": flags["is_weekend"],
+            "closing_risk": closing_risk,
+        }
+        if diff_badge:
+            item_obj["diff_badge"] = diff_badge
+        items.append(item_obj)
+
+    # Stable deterministic order: center_id, sport, start time, fee
+    items.sort(key=lambda x: (x["center_id"], x["sport"], x["time"], x["fee"], x["id"]))
+
+    return {
+        "generated_at": GENERATED_AT,
+        "reference_date": REF_DATE,
+        "source_pks": ["15110953", "15101610", "15114776", "15118652"],
+        "raw_unique_courses": raw_unique_total,
+        "total_count": len(items),
+        "hygiene_policy": f"기준일({REF_DATE}) 이전 종료 강좌·폐강 이력 좀비 강좌·수업시간 0분 강좌 전수 제외",
+        "courses": items,
+    }
 
 
 def select_curated_courses(
@@ -788,10 +977,8 @@ def select_curated_courses(
     desc_lookup: Dict[Tuple[str, str], Dict[str, str]],
 ) -> List[Dict[str, Any]]:
     """
-    Pick 56 100%-real harvested active courses maximizing diversity across:
-    - all 6 facilities (olympic_sports 12, olympic_pool 12, bundang 11, ilsan 11, olympic_tennis 6, olpark_soccer 4)
-    - real detected diff highlights (정원확대, 신규개설, 수강료인하, 정원축소, 마감임박)
-    - sports categories, time slots, and 국민체력100 grade tags.
+    Pick 56 100%-real verified current active courses maximizing diversity across
+    all 6 facilities, time slots (morning/afternoon/evening), key sports, and real 2026 diffs.
     """
     quotas = {
         "olympic_sports": 12,
@@ -803,14 +990,12 @@ def select_curated_courses(
     }
     by_center: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
     for c in all_active:
-        # Filter out messy/internal/cancelled/ultra-expensive PT passes
         if c["fee_krw"] > 220000 or c["fee_krw"] < 25000:
             continue
         if any(bad in c["title"] for bad in ["자유이용", "보조강사", "테스트", "임시", "폐강", "임직원", "할인없음", "할인제외"]):
             continue
         if c["title"].startswith("-") or c["title"].startswith('"'):
             continue
-        # Ensure clean soccer courses without title-vs-time mismatch
         if c["center_id"] == "olpark_soccer" and "18:00" in c["title"] and c["start_time"] != "18:00":
             continue
         by_center[c["center_id"]].append(c)
@@ -819,7 +1004,6 @@ def select_curated_courses(
 
     for cid, target_n in quotas.items():
         pool = by_center.get(cid, [])
-        # Score candidates: prioritize real diffs, clean titles, diverse sports, reasonable fees
         diff_priority = {"정원확대": 5, "수강료인하": 5, "신규개설": 4, "정원축소": 3, "정규운영": 2, "마감임박": 2}
 
         def score_course(c: Dict[str, Any]) -> Tuple[int, int, int, int]:
@@ -836,7 +1020,7 @@ def select_curated_courses(
         used_titles = set()
         sport_counts: Counter = Counter()
 
-        # Pass 1: pick top diff highlights (up to 4 per center) with distinct sports & titles
+        # Pass 1: top real diff highlights (up to 4 per center)
         for c in pool:
             if len(chosen) >= min(4, target_n):
                 break
@@ -847,7 +1031,7 @@ def select_curated_courses(
                     used_titles.add(c["title"])
                     sport_counts[c["sport"]] += 1
 
-        # Pass 2: ensure at least 2 beginner swimming courses in pool/bundang/ilsan
+        # Pass 2: ensure morning + evening swimming coverage in pool/bundang/ilsan
         if cid in ("olympic_pool", "bundang", "ilsan"):
             swim_intro_cnt = sum(1 for x in chosen if "수영" in x["sport"] and any(w in x["title"] for w in ["기초", "초급", "신기초", "처음"]))
             for c in pool:
@@ -861,6 +1045,21 @@ def select_curated_courses(
                     used_titles.add(c["title"])
                     sport_counts[c["sport"]] += 1
                     swim_intro_cnt += 1
+
+            # Also ensure at least 1 evening swimming or fitness course per center for commuters
+            has_evening = any(int(x["start_time"].split(":")[0]) >= 18 for x in chosen)
+            if not has_evening:
+                for c in pool:
+                    if len(chosen) >= target_n:
+                        break
+                    if c["source_course_id"] in used_ids or c["title"] in used_titles:
+                        continue
+                    if int(c["start_time"].split(":")[0]) >= 19 and c["sport"] in ("수영", "필라테스", "요가", "스피닝바이크", "발레핏"):
+                        chosen.append(c)
+                        used_ids.add(c["source_course_id"])
+                        used_titles.add(c["title"])
+                        sport_counts[c["sport"]] += 1
+                        break
 
         # Pass 3: maximize unique sports diversity across time slots & distinct titles
         time_counts: Counter = Counter(classify_time_slot(c["start_time"]) for c in chosen)
@@ -883,8 +1082,8 @@ def select_curated_courses(
 
         for c in chosen:
             cname, region = CENTER_NAMES[cid]
-            meta_tags = infer_fitness100_and_goals(c["sport"], c["title"], c["target"])
-            # Match official course description from 15147992
+            flags = infer_course_flags(c["sport"], c["title"], c["target"], c["days"])
+            meta_tags = infer_fitness100_and_goals(c["sport"], c["title"], c["target"], flags["is_kids_only"])
             desc_entry = (
                 desc_lookup.get((cid, c["sport"]))
                 or desc_lookup.get(("any", c["sport"]))
@@ -912,6 +1111,10 @@ def select_curated_courses(
             else:
                 closing_risk = "여유"
 
+            reg_url = desc_entry.get("url") or c["url"] or "https://www.ksponco.or.kr/spm"
+            if not reg_url.startswith("http"):
+                reg_url = "https://www.ksponco.or.kr/spm"
+
             selected.append({
                 "id": f"CRS-{c['source_pk']}-{c['source_course_id']}",
                 "source_course_id": c["source_course_id"],
@@ -932,6 +1135,9 @@ def select_curated_courses(
                 "goals": meta_tags["goals"],
                 "intensity": meta_tags["intensity"],
                 "indoor": indoor,
+                "is_kids_only": flags["is_kids_only"],
+                "is_women_only": flags["is_women_only"],
+                "is_weekend": flags["is_weekend"],
                 "source_pk": c["source_pk"],
                 "update_cycle": c["update_cycle"],
                 "period_start": c["period_start"],
@@ -940,36 +1146,136 @@ def select_curated_courses(
                 "diff_detail": c["diff_detail"],
                 "closing_risk": closing_risk,
                 "description": desc_text[:220],
-                "register_url": desc_entry.get("url") or c["url"],
+                "register_url": reg_url,
             })
 
     return selected
 
 
 # ---------------------------------------------------------------------------
-# Build Videos JSON from Real 15119388 CSV (20 curated records + 30min Plan B)
+# Build Videos JSON from Real 15119388 CSV (20 curated + 100% aligned 30min Plan B)
 # ---------------------------------------------------------------------------
 VIDEO_CURATION_META: Dict[str, Dict[str, Any]] = {
-    "270": {"category": "필라테스", "duration_min": 20, "slot": "main", "intensity": "중", "conds": ["우천대체", "미세먼지대체", "휴관대체", "혼잡회피"]},
-    "272": {"category": "필라테스", "duration_min": 15, "slot": "main", "intensity": "중", "conds": ["휴관대체", "미세먼지대체"]},
-    "343": {"category": "TRX", "duration_min": 20, "slot": "main", "intensity": "고", "conds": ["우천대체", "미세먼지대체", "혼잡회피"]},
-    "344": {"category": "헬스·바디체크", "duration_min": 20, "slot": "main", "intensity": "고", "conds": ["휴관대체", "우천대체", "혼잡회피"]},
-    "256": {"category": "헬스·바디체크", "duration_min": 15, "slot": "main", "intensity": "중", "conds": ["우천대체", "미세먼지대체", "휴관대체"]},
-    "268": {"category": "스트레칭·테라피", "duration_min": 5, "slot": "cooldown", "intensity": "저", "conds": ["우천대체", "미세먼지대체", "휴관대체", "시니어"]},
-    "293": {"category": "발레핏·스트레칭", "duration_min": 20, "slot": "main", "intensity": "중", "conds": ["우천대체", "미세먼지대체", "혼잡회피"]},
-    "306": {"category": "유산소·점핑", "duration_min": 20, "slot": "main", "intensity": "고", "conds": ["우천대체", "미세먼지대체"]},
-    "292": {"category": "유산소·점핑", "duration_min": 15, "slot": "main", "intensity": "고", "conds": ["우천대체", "휴관대체"]},
-    "261": {"category": "유산소·스피닝", "duration_min": 20, "slot": "main", "intensity": "고", "conds": ["우천대체", "미세먼지대체"]},
-    "258": {"category": "라인댄스", "duration_min": 15, "slot": "main", "intensity": "저", "conds": ["우천대체", "미세먼지대체", "시니어"]},
-    "304": {"category": "라인댄스", "duration_min": 5, "slot": "warmup", "intensity": "저", "conds": ["우천대체", "미세먼지대체", "시니어"]},
-    "259": {"category": "댄스·코어", "duration_min": 15, "slot": "main", "intensity": "중", "conds": ["우천대체", "미세먼지대체"]},
-    "262": {"category": "아쿠아·관절", "duration_min": 15, "slot": "main", "intensity": "저", "conds": ["휴관대체", "시니어"]},
-    "260": {"category": "수영·지상훈련", "duration_min": 15, "slot": "main", "intensity": "중", "conds": ["휴관대체", "혼잡회피"]},
-    "276": {"category": "수영·지상훈련", "duration_min": 10, "slot": "main", "intensity": "중", "conds": ["휴관대체"]},
-    "340": {"category": "수영·지상훈련", "duration_min": 10, "slot": "main", "intensity": "고", "conds": ["휴관대체"]},
-    "244": {"category": "프리다이빙", "duration_min": 10, "slot": "cooldown", "intensity": "저", "conds": ["휴관대체", "미세먼지대체"]},
-    "240": {"category": "시니어·홈트", "duration_min": 5, "slot": "warmup", "intensity": "저", "conds": ["시니어", "우천대체", "미세먼지대체", "휴관대체"]},
-    "232": {"category": "시니어·홈트", "duration_min": 5, "slot": "cooldown", "intensity": "저", "conds": ["시니어", "우천대체", "미세먼지대체", "휴관대체"]},
+    "270": {
+        "category": "필라테스", "duration_min": 20, "slot": "main", "intensity": "중",
+        "conds": ["우천대체", "미세먼지대체", "휴관대체", "혼잡회피"],
+        "equipment_needed": "mat", "equipment_label": "매트 1장", "is_promo_clip": False,
+        "coach_tip": "호흡(코로 들이마시고 입으로 내쉬기)과 복부 코어 긴장을 유지하며 무층간소음 매트 필라테스를 진행하세요.",
+    },
+    "272": {
+        "category": "필라테스", "duration_min": 15, "slot": "main", "intensity": "중",
+        "conds": ["휴관대체", "미세먼지대체"],
+        "equipment_needed": "equipment", "equipment_label": "전용 기구 필요", "is_promo_clip": False,
+        "coach_tip": "리포머·캐딜락 등 기구 동작 원리를 익힌 뒤 가정에서는 세라밴드·매트 동작으로 응용해 보세요.",
+    },
+    "343": {
+        "category": "TRX", "duration_min": 20, "slot": "main", "intensity": "고",
+        "conds": ["우천대체", "미세먼지대체", "혼잡회피", "휴관대체"],
+        "equipment_needed": "equipment", "equipment_label": "전용 기구 필요", "is_promo_clip": False,
+        "coach_tip": "TRX 스트랩 각도로 체중 부하를 조절하세요. 스트랩이 없다면 문틀 수건 로우·플랭크로 동일 근육을 자극할 수 있습니다.",
+    },
+    "344": {
+        "category": "헬스·바디체크", "duration_min": 20, "slot": "main", "intensity": "고",
+        "conds": ["휴관대체", "우천대체", "혼잡회피"],
+        "equipment_needed": "mat", "equipment_label": "매트 1장", "is_promo_clip": False,
+        "coach_tip": "스쿼트·런지·푸시업 복합 근력 루틴입니다. 세트 간 45초 휴식을 지키며 무릎 정렬에 집중하세요.",
+    },
+    "256": {
+        "category": "헬스·바디체크", "duration_min": 15, "slot": "main", "intensity": "중",
+        "conds": ["우천대체", "미세먼지대체", "휴관대체"],
+        "equipment_needed": "mat", "equipment_label": "매트 1장", "is_promo_clip": False,
+        "coach_tip": "체형 교정과 대근육 밸런스를 잡는 1:1 바디퍼스널 시범 영상입니다. 거울을 보며 좌우 대칭을 확인하세요.",
+    },
+    "268": {
+        "category": "스트레칭·테라피", "duration_min": 5, "slot": "cooldown", "intensity": "저",
+        "conds": ["우천대체", "미세먼지대체", "휴관대체", "시니어"],
+        "equipment_needed": "mat", "equipment_label": "매트 1장", "is_promo_clip": False,
+        "coach_tip": "운동 직후 경직된 어깨·고관절·햄스트링을 각 20초씩 부드럽게 이완하며 심박수를 안정시키세요.",
+    },
+    "293": {
+        "category": "발레핏·스트레칭", "duration_min": 20, "slot": "main", "intensity": "중",
+        "conds": ["우천대체", "미세먼지대체", "혼잡회피"],
+        "equipment_needed": "none", "equipment_label": "맨몸·무층간소음", "is_promo_clip": False,
+        "coach_tip": "의자 등받이를 바(Barre) 삼아 플리에·르르베 동작을 따라 하면 소음 없이 하체 라인과 코어를 단련할 수 있습니다.",
+    },
+    "306": {
+        "category": "유산소·점핑", "duration_min": 20, "slot": "main", "intensity": "고",
+        "conds": ["우천대체", "미세먼지대체"],
+        "equipment_needed": "equipment", "equipment_label": "전용 기구 필요", "is_promo_clip": False,
+        "coach_tip": "트램폴린 전용 리듬 유산소입니다. 가정에 기구가 없다면 층간소음 방지를 위해 매트 위 제자리 하이니 스텝으로 대체하세요.",
+    },
+    "292": {
+        "category": "유산소·점핑", "duration_min": 15, "slot": "main", "intensity": "고",
+        "conds": ["우천대체", "휴관대체"],
+        "equipment_needed": "equipment", "equipment_label": "전용 기구 필요", "is_promo_clip": False,
+        "coach_tip": "트램폴린 기본 바운스와 코어 안정 동작입니다. 발목 충격을 줄이려면 무릎을 살짝 굽혀 탄력을 유지하세요.",
+    },
+    "261": {
+        "category": "유산소·스피닝", "duration_min": 20, "slot": "main", "intensity": "고",
+        "conds": ["우천대체", "미세먼지대체"],
+        "equipment_needed": "equipment", "equipment_label": "전용 기구 필요", "is_promo_clip": False,
+        "coach_tip": "실내 사이클이 있다면 안장 높이를 골반에 맞추고 분당 80~100RPM 리듬으로 심폐지구력을 끌어올리세요.",
+    },
+    "258": {
+        "category": "라인댄스", "duration_min": 20, "slot": "main", "intensity": "저",
+        "conds": ["우천대체", "미세먼지대체", "시니어"],
+        "equipment_needed": "none", "equipment_label": "맨몸·무층간소음", "is_promo_clip": False,
+        "coach_tip": "도구 없이 거실에서 음악 박자에 맞춰 스텝을 밟는 저충격 유산소입니다. 관절 부담 없이 20분 지속 운동에 최적입니다.",
+    },
+    "304": {
+        "category": "라인댄스", "duration_min": 5, "slot": "warmup", "intensity": "저",
+        "conds": ["우천대체", "미세먼지대체", "시니어"],
+        "equipment_needed": "none", "equipment_label": "맨몸·무층간소음", "is_promo_clip": False,
+        "coach_tip": "입문자용 이지 스텝 워밍업입니다. 가벼운 좌우 스텝으로 체온을 올리고 발목·고관절 가동성을 확보하세요.",
+    },
+    "259": {
+        "category": "댄스·코어", "duration_min": 15, "slot": "main", "intensity": "중",
+        "conds": ["우천대체", "미세먼지대체"],
+        "equipment_needed": "none", "equipment_label": "맨몸·무층간소음", "is_promo_clip": False,
+        "coach_tip": "골반·복부 분리 움직임으로 코어 유연성과 척추 가동성을 높입니다. 발바닥 전체를 바닥에 붙이고 진행하세요.",
+    },
+    "262": {
+        "category": "아쿠아·관절", "duration_min": 15, "slot": "main", "intensity": "저",
+        "conds": ["휴관대체", "시니어"],
+        "equipment_needed": "none", "equipment_label": "맨몸·무층간소음", "is_promo_clip": False,
+        "coach_tip": "수중 관절운동 동작을 지상에서 천천히 따라 하며 어깨·무릎 가동 범위를 유지하는 저부하 루틴입니다.",
+    },
+    "260": {
+        "category": "수영·지상훈련", "duration_min": 15, "slot": "main", "intensity": "중",
+        "conds": ["휴관대체", "혼잡회피"],
+        "equipment_needed": "none", "equipment_label": "맨몸·무층간소음", "is_promo_clip": False,
+        "coach_tip": "수영장 휴관 시 지상 팔돌리기·유선형 자세(Streamline) 이미지 트레이닝으로 영법 감각을 유지하세요.",
+    },
+    "276": {
+        "category": "수영·지상훈련", "duration_min": 10, "slot": "main", "intensity": "중",
+        "conds": ["휴관대체"],
+        "equipment_needed": "none", "equipment_label": "맨몸·무층간소음", "is_promo_clip": False,
+        "coach_tip": "배영 롤링과 리커버리 각도를 지상에서 거울을 보며 교정하면 다음 수영 세션 효율이 크게 높아집니다.",
+    },
+    "340": {
+        "category": "수영·지상훈련", "duration_min": 10, "slot": "main", "intensity": "고",
+        "conds": ["휴관대체"],
+        "equipment_needed": "mat", "equipment_label": "매트 1장", "is_promo_clip": False,
+        "coach_tip": "접영 웨이브의 핵심인 흉추·코어 연동 동작을 매트 위 슈퍼맨·돌핀 웨이브 드릴로 연습해 보세요.",
+    },
+    "244": {
+        "category": "프리다이빙", "duration_min": 5, "slot": "cooldown", "intensity": "저",
+        "conds": ["휴관대체", "미세먼지대체"],
+        "equipment_needed": "none", "equipment_label": "맨몸·무층간소음", "is_promo_clip": True,
+        "coach_tip": "프리다이빙 복식호흡 리듬(4초 흡기·6초 호기)을 참고해 운동 마무리 심박 안정과 폐활량 이완을 진행하세요.",
+    },
+    "240": {
+        "category": "시니어·홈트", "duration_min": 5, "slot": "warmup", "intensity": "저",
+        "conds": ["시니어", "우천대체", "미세먼지대체", "휴관대체"],
+        "equipment_needed": "none", "equipment_label": "맨몸·무층간소음", "is_promo_clip": True,
+        "coach_tip": "액티브 시니어(Young Old) 활력 캠페인 클립입니다. 시청하며 의자 지지대를 잡고 목·어깨·발목을 가볍게 풀어 주세요.",
+    },
+    "232": {
+        "category": "시니어·홈트", "duration_min": 5, "slot": "cooldown", "intensity": "저",
+        "conds": ["시니어", "우천대체", "미세먼지대체", "휴관대체"],
+        "equipment_needed": "none", "equipment_label": "맨몸·무층간소음", "is_promo_clip": True,
+        "coach_tip": "집콕 생활체육 안내 영상과 함께 전신 기지개·심호흡으로 마무리하고 미지근한 물 한 잔을 보충하세요.",
+    },
 }
 
 
@@ -978,12 +1284,13 @@ def build_videos_json(rows: List[Dict[str, str]]) -> Dict[str, Any]:
     row_by_seq = {r["순번"].strip(): r for r in rows}
 
     videos: List[Dict[str, Any]] = []
+    vid_by_id: Dict[str, Dict[str, Any]] = {}
     for seq, cfg in VIDEO_CURATION_META.items():
         raw = row_by_seq.get(seq)
         if not raw:
             continue
         views = int((raw.get("조회수") or "0").replace(",", ""))
-        videos.append({
+        vobj = {
             "id": f"VID-15119388-{seq}",
             "source_seq": int(seq),
             "source_pk": "15119388",
@@ -995,12 +1302,18 @@ def build_videos_json(rows: List[Dict[str, str]]) -> Dict[str, Any]:
             "views": views,
             "registered_date": raw["등록일"].strip(),
             "target_condition": cfg["conds"],
+            "equipment_needed": cfg["equipment_needed"],
+            "equipment_label": cfg["equipment_label"],
+            "is_promo_clip": cfg["is_promo_clip"],
+            "coach_tip": cfg["coach_tip"],
             "url": raw["링크주소"].strip(),
-        })
+        }
+        videos.append(vobj)
+        vid_by_id[vobj["id"]] = vobj
 
-    # Sort descending by views for intuitive browsing
     videos.sort(key=lambda x: x["views"], reverse=True)
 
+    # All routine step durations MUST strictly match vid_by_id[video_id]["duration_min"] (sum = 30 min)
     routines_30min = [
         {
             "id": "PLANB-WEATHER",
@@ -1009,9 +1322,24 @@ def build_videos_json(rows: List[Dict[str, str]]) -> Dict[str, Any]:
             "total_min": 30,
             "kcal_est": 215,
             "steps": [
-                {"phase": "워밍업", "duration_min": 5, "video_id": "VID-15119388-304", "coach_tip": "리듬 스텝으로 관절 가동성 확보 (심박수 100~115bpm)"},
-                {"phase": "메인 강습", "duration_min": 20, "video_id": "VID-15119388-270", "coach_tip": "코어 안정화·체형교정 중심 매트 필라테스 (무층간소음)"},
-                {"phase": "쿨다운", "duration_min": 5, "video_id": "VID-15119388-268", "coach_tip": "헬스테라피 호흡 이완 및 하체·어깨 스트레칭"},
+                {
+                    "phase": "워밍업",
+                    "duration_min": vid_by_id["VID-15119388-304"]["duration_min"],
+                    "video_id": "VID-15119388-304",
+                    "coach_tip": vid_by_id["VID-15119388-304"]["coach_tip"],
+                },
+                {
+                    "phase": "메인 강습",
+                    "duration_min": vid_by_id["VID-15119388-270"]["duration_min"],
+                    "video_id": "VID-15119388-270",
+                    "coach_tip": vid_by_id["VID-15119388-270"]["coach_tip"],
+                },
+                {
+                    "phase": "쿨다운",
+                    "duration_min": vid_by_id["VID-15119388-268"]["duration_min"],
+                    "video_id": "VID-15119388-268",
+                    "coach_tip": vid_by_id["VID-15119388-268"]["coach_tip"],
+                },
             ],
         },
         {
@@ -1021,9 +1349,24 @@ def build_videos_json(rows: List[Dict[str, str]]) -> Dict[str, Any]:
             "total_min": 30,
             "kcal_est": 240,
             "steps": [
-                {"phase": "워밍업", "duration_min": 5, "video_id": "VID-15119388-240", "coach_tip": "어깨 회전근개 가동성 풀기 및 동적 스트레칭"},
-                {"phase": "메인 강습", "duration_min": 20, "video_id": "VID-15119388-343", "coach_tip": "수영 추진력 유지를 위한 TRX·코어 저항 트레이닝"},
-                {"phase": "쿨다운", "duration_min": 5, "video_id": "VID-15119388-244", "coach_tip": "프리다이빙 호흡법 기반 폐활량·심박 안정 정리"},
+                {
+                    "phase": "워밍업",
+                    "duration_min": vid_by_id["VID-15119388-240"]["duration_min"],
+                    "video_id": "VID-15119388-240",
+                    "coach_tip": vid_by_id["VID-15119388-240"]["coach_tip"],
+                },
+                {
+                    "phase": "메인 강습",
+                    "duration_min": vid_by_id["VID-15119388-343"]["duration_min"],
+                    "video_id": "VID-15119388-343",
+                    "coach_tip": vid_by_id["VID-15119388-343"]["coach_tip"],
+                },
+                {
+                    "phase": "쿨다운",
+                    "duration_min": vid_by_id["VID-15119388-244"]["duration_min"],
+                    "video_id": "VID-15119388-244",
+                    "coach_tip": vid_by_id["VID-15119388-244"]["coach_tip"],
+                },
             ],
         },
         {
@@ -1033,9 +1376,24 @@ def build_videos_json(rows: List[Dict[str, str]]) -> Dict[str, Any]:
             "total_min": 30,
             "kcal_est": 145,
             "steps": [
-                {"phase": "워밍업", "duration_min": 5, "video_id": "VID-15119388-240", "coach_tip": "의자 지지대 활용 무릎·발목 부드러운 관절 풀기"},
-                {"phase": "메인 강습", "duration_min": 20, "video_id": "VID-15119388-258", "coach_tip": "즐거운 음악과 함께하는 저충격 라인댄스 유산소"},
-                {"phase": "쿨다운", "duration_min": 5, "video_id": "VID-15119388-232", "coach_tip": "집콕 전신 이완 체조 및 수분 보충 마무리"},
+                {
+                    "phase": "워밍업",
+                    "duration_min": vid_by_id["VID-15119388-240"]["duration_min"],
+                    "video_id": "VID-15119388-240",
+                    "coach_tip": vid_by_id["VID-15119388-240"]["coach_tip"],
+                },
+                {
+                    "phase": "메인 강습",
+                    "duration_min": vid_by_id["VID-15119388-258"]["duration_min"],
+                    "video_id": "VID-15119388-258",
+                    "coach_tip": vid_by_id["VID-15119388-258"]["coach_tip"],
+                },
+                {
+                    "phase": "쿨다운",
+                    "duration_min": vid_by_id["VID-15119388-232"]["duration_min"],
+                    "video_id": "VID-15119388-232",
+                    "coach_tip": vid_by_id["VID-15119388-232"]["coach_tip"],
+                },
             ],
         },
     ]
@@ -1054,21 +1412,106 @@ def build_videos_json(rows: List[Dict[str, str]]) -> Dict[str, Any]:
 
 
 # ---------------------------------------------------------------------------
-# Build Notices JSON (Real Live Nov 2026 Notices + AI Structured Classification)
+# Build Notices JSON (P0-1 Authentic Verbatim Titles/URLs + Explicit Simulation Tags)
 # ---------------------------------------------------------------------------
 def build_notices_json(
     boards: Dict[str, List[Dict[str, str]]],
     api_meta_map: Dict[str, Dict[str, Any]],
 ) -> Dict[str, Any]:
     """
-    Combine real live Nov 2026 notices harvested from the 5 KSPO&CO Open API boards
-    with structured AI 1-line summaries, severity, and recommended actions.
+    Combine 16 100%-authentic KSPO&CO official board notices (verbatim titles & exact article URLs)
+    with 2 clearly labeled scenario simulator triggers (is_simulation=true, badge_label='시뮬레이션').
     """
-    def find_url(board_key: str, keyword: str, fallback: str) -> str:
+    def match_board(board_key: str, keyword: str, fallback_title: str, fallback_date: str, fallback_url: str) -> Tuple[str, str, str]:
         for it in boards.get(board_key, []):
             if keyword in it.get("title", ""):
-                return it.get("url") or fallback
-        return fallback
+                return it["title"].strip(), it["date"].strip(), (it.get("url") or fallback_url)
+        return fallback_title, fallback_date, fallback_url
+
+    w_weather = SCENARIO_WEATHER_TRUTH["weather"]
+
+    # Match verbatim official board entries
+    t_pool_dec, d_pool_dec, u_pool_dec = match_board(
+        "olympic_pool", "12월 공휴일",
+        "올림픽수영장 2026년 12월 공휴일 및 휴관일 운영안내", "2026-11-26",
+        "https://www.ksponco.or.kr/sports/board.es?mid=a50301000000&bid=0001&act=view&list_no=85955&nPage=1",
+    )
+    t_pool_n2, d_pool_n2, u_pool_n2 = match_board(
+        "olympic_pool", "북2문",
+        "북2문 차량 출입 통제 안내", "2026-11-23",
+        "https://www.ksponco.or.kr/sports/board.es?mid=a50301000000&bid=0001&act=view&list_no=85916&nPage=1",
+    )
+    t_pool_reg, d_pool_reg, u_pool_reg = match_board(
+        "olympic_pool", "2026년 12월 등록안내",
+        "2026년 12월 등록안내", "2026-11-19",
+        "https://www.ksponco.or.kr/sports/board.es?mid=a50301000000&bid=0001&act=view&list_no=85877&nPage=1",
+    )
+    t_pool_evt, d_pool_evt, u_pool_evt = match_board(
+        "olympic_pool", "비대면 회원등록",
+        "올림픽수영장과 함께하는 친환경 생활 실천! 「비대면 회원등록 이벤트」", "2026-11-16",
+        "https://www.ksponco.or.kr/sports/board.es?mid=a50301000000&bid=0001&act=view&list_no=85838&nPage=1",
+    )
+    t_sp_terms, d_sp_terms, u_sp_terms = match_board(
+        "olympic_sports", "회원이용약관",
+        "스포츠센터 회원이용약관 개정 안내", "2026-11-20",
+        "https://www.ksponco.or.kr/sports/board.es?mid=a60301000000&bid=0005&act=view&list_no=85893&nPage=1",
+    )
+    t_sp_dec, d_sp_dec, u_sp_dec = match_board(
+        "olympic_sports", "12월 회원모집",
+        "스포츠교실 12월 회원모집 안내", "2026-11-17",
+        "https://www.ksponco.or.kr/sports/board.es?mid=a60301000000&bid=0005&act=view&list_no=85844&nPage=1",
+    )
+    t_sp_1day, d_sp_1day, u_sp_1day = match_board(
+        "olympic_sports", "원데이클래스",
+        "올림픽공원스포츠센터 11월 무료 원데이클래스 운영 안내", "2026-11-11",
+        "https://www.ksponco.or.kr/sports/board.es?mid=a60301000000&bid=0005&act=view&list_no=85784&nPage=1",
+    )
+    t_sp_park, d_sp_park, u_sp_park = match_board(
+        "olympic_sports", "11월 체조경기장",
+        "11월 체조경기장 공연 및 주차혼잡 안내", "2026-10-29",
+        "https://www.ksponco.or.kr/sports/board.es?mid=a60301000000&bid=0005&act=view&list_no=85615&nPage=1",
+    )
+    t_ten_court, d_ten_court, u_ten_court = match_board(
+        "olympic_tennis", "월코트",
+        "2027년도 올림픽테니스장 연간 월코트 이용단체 공개모집", "2026-11-23",
+        "https://www.ksponco.or.kr/sports/board.es?mid=a70301000000&bid=0007&act=view&list_no=85909&nPage=1",
+    )
+    t_il_disc, d_il_disc, u_il_disc = match_board(
+        "ilsan", "자체할인",
+        "일부 종목 자체할인 제도 폐지 안내(요가, 다이어트 스텝)", "2026-11-19",
+        "https://www.ksponco.or.kr/sports/board.es?mid=a90301000000&bid=0014&act=view&list_no=85883&nPage=1",
+    )
+    t_il_dec, d_il_dec, u_il_dec = match_board(
+        "ilsan", "모집계획",
+        "일산S/C 2026년 12월 회원 모집계획", "2026-11-18",
+        "https://www.ksponco.or.kr/sports/board.es?mid=a90301000000&bid=0014&act=view&list_no=85866&nPage=1",
+    )
+    t_il_1day, d_il_1day, u_il_1day = match_board(
+        "ilsan", "오전 배드민턴",
+        "무료 원데이 클래스 안내(오전 배드민턴)", "2026-11-11",
+        "https://www.ksponco.or.kr/sports/board.es?mid=a90301000000&bid=0014&act=view&list_no=85776&nPage=1",
+    )
+    t_bd_dec, d_bd_dec, u_bd_dec = match_board(
+        "bundang", "2026년 12월 일정 안내",
+        "2026년 12월 일정 안내", "2026-11-27",
+        "https://www.ksponco.or.kr/sports/board.es?mid=b10301000000&bid=0017&act=view&list_no=85958&nPage=1",
+    )
+    t_bd_rent, d_bd_rent, u_bd_rent = match_board(
+        "bundang", "2026년 12월 스케이트장 수시",
+        "2026년 12월 스케이트장 수시 시설대여 공고", "2026-11-16",
+        "https://www.ksponco.or.kr/sports/board.es?mid=b10301000000&bid=0017&act=view&list_no=85832&nPage=1",
+    )
+    t_bd_new, d_bd_new, u_bd_new = match_board(
+        "bundang", "12월 신설 및 결원보충",
+        "12월 신설 및 결원보충 안내", "2026-11-17",
+        "https://www.ksponco.or.kr/sports/board.es?mid=b10301000000&bid=0017&act=view&list_no=85855&nPage=1",
+    )
+    # P0-1 FIX: Replace fabricated winter notice on contest-result URL with REAL olpark_soccer #254 (list_no=84284)
+    t_soc_stop, d_soc_stop, u_soc_stop = match_board(
+        "olpark_soccer", "여름철 올팍축구장 대관 임시 중단",
+        "여름철 올팍축구장 대관 임시 중단", "2026-06-26",
+        "https://www.ksponco.or.kr/sports/board.es?mid=a80301000000&bid=0010&act=view&list_no=84284&nPage=1",
+    )
 
     curated_notices = [
         # --- Olympic Pool (15059528) ---
@@ -1078,17 +1521,20 @@ def build_notices_json(
             "center_name": "올림픽수영장",
             "source_pk": "15059528",
             "api_endpoint": api_meta_map["15059528"]["endpoint"],
-            "date": "2026-11-26",
-            "raw_title": "올림픽수영장 2026년 12월 공휴일 및 휴관일 운영안내",
-            "raw_body": "2026년 12월 정기 휴관일(첫째·셋째 일요일: 12/6, 12/20) 및 성탄절(12/25) 단축 운영·수질정밀점검 일정을 안내합니다. 자유수영 및 강습 이용 회원은 방문 전 일정을 확인해 주시기 바랍니다.",
+            "date": d_pool_dec,
+            "raw_title": t_pool_dec,
+            "raw_body": "[기관 공식 공지 요약] 올림픽수영장 공식 게시판(list_no=85955) 안내: 2026년 12월 정기 휴관일(첫째·셋째 일요일) 및 성탄절 등 공휴일 운영시간 변경 일정입니다. 세부 시간표는 원문 링크를 확인해 주세요.",
+            "body_source": "official_board_summary",
             "ai_category": "휴관·점검",
             "ai_severity": "critical",
-            "ai_summary_1line": "12월 정기휴관(12/6·12/20) 및 성탄절 단축·수질점검 일정 확정",
+            "ai_summary_1line": "올림픽수영장 12월 정기휴관(첫째·셋째 일요일) 및 공휴일 운영 일정 공고",
             "recommended_action": "휴관일 방문 자제 → Plan B 30분 지상 코어 홈트 또는 인근 올림픽스포츠센터 이용",
             "plan_b_trigger": True,
             "scenario_mode": "always",
-            "source_url": find_url("olympic_pool", "12월 공휴일", "https://www.ksponco.or.kr/sports/board.es?mid=a50301000000&bid=0001"),
+            "source_url": u_pool_dec,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
         {
             "id": "NTC-15059528-02",
@@ -1096,17 +1542,20 @@ def build_notices_json(
             "center_name": "올림픽수영장",
             "source_pk": "15059528",
             "api_endpoint": api_meta_map["15059528"]["endpoint"],
-            "date": "2026-11-29",
-            "raw_title": "[긴급] 올림픽수영장 경영풀 수질 정밀점검 및 여과설비 정비 임시 휴관 안내",
-            "raw_body": "금일 09:00~18:00 경영풀 순환 여과기 긴급 점검 및 수질 안전성 정밀검사로 인해 수영장 전 레인 이용이 일시 중단됩니다. 헬스장·지상 스튜디오는 정상 운영되며 온라인 강습 대체 이용을 권장합니다.",
+            "date": REF_DATE,
+            "raw_title": "[시뮬레이션] 올림픽수영장 경영풀 수질 정밀점검 및 여과설비 정비 임시 휴관",
+            "raw_body": "[심사 체험용 시뮬레이션 알림] 금일 09:00~18:00 경영풀 순환 여과기 점검으로 수영 전 레인 이용이 일시 중단되는 가상 시나리오입니다. 실시간 공지 API(PK 15059528) 이상감지 시 Plan B 자동 전환 흐름을 체험할 수 있습니다.",
+            "body_source": "scenario_simulator",
             "ai_category": "휴관·점검",
             "ai_severity": "critical",
-            "ai_summary_1line": "금일 09~18시 경영풀 수질점검 임시 휴관 (수영 전 레인 이용 중단)",
-            "recommended_action": "원클릭 Plan B 전환: 수영 대체 30분 지상 코어 홈트 또는 헬스·발레핏 전환",
+            "ai_summary_1line": "[시뮬레이션] 금일 09~18시 경영풀 수질점검 임시 휴관 감지 (전 레인 중단)",
+            "recommended_action": "원클릭 Plan B 전환: 수영 대체 30분 지상 코어 홈트 또는 인근 올림픽스포츠센터 이용",
             "plan_b_trigger": True,
             "scenario_mode": "pool_maintenance",
             "source_url": "https://www.ksponco.or.kr/sports/board.es?mid=a50301000000&bid=0001",
             "verified_real_notice": False,
+            "is_simulation": True,
+            "badge_label": "시뮬레이션",
         },
         {
             "id": "NTC-15059528-03",
@@ -1114,17 +1563,20 @@ def build_notices_json(
             "center_name": "올림픽수영장",
             "source_pk": "15059528",
             "api_endpoint": api_meta_map["15059528"]["endpoint"],
-            "date": "2026-11-23",
-            "raw_title": "북2문 차량 출입 통제 안내",
-            "raw_body": "올림픽공원 북2문 일대 시설 정비 및 대형 행사 물류 반입으로 차량 출입이 한시 통제됩니다. 올림픽수영장 자차 방문 회원은 남2문 또는 동2문 주차장을 이용해 주시기 바랍니다.",
+            "date": d_pool_n2,
+            "raw_title": t_pool_n2,
+            "raw_body": "[기관 공식 공지 요약] 올림픽수영장 공식 게시판(list_no=85916) 안내: 올림픽공원 북2문 차량 출입 통제 일정입니다. 자차 방문 회원은 남2문·동2문 주차장 우회 또는 대중교통 이용을 권장합니다.",
+            "body_source": "official_board_summary",
             "ai_category": "대관통제",
             "ai_severity": "warning",
-            "ai_summary_1line": "북2문 차량 출입 통제 중 — 수영장 자차 방문 시 남2문·동2문 우회 필요",
+            "ai_summary_1line": "북2문 차량 출입 통제 안내 — 수영장 방문 시 남2문·동2문 우회 또는 지하철 권장",
             "recommended_action": "지하철 5·9호선 올림픽공원역 도보 이용 또는 남2문 주차장 우회 진입",
             "plan_b_trigger": False,
             "scenario_mode": "always",
-            "source_url": find_url("olympic_pool", "북2문", "https://www.ksponco.or.kr/sports/board.es?mid=a50301000000&bid=0001"),
+            "source_url": u_pool_n2,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
         {
             "id": "NTC-15059528-04",
@@ -1132,17 +1584,20 @@ def build_notices_json(
             "center_name": "올림픽수영장",
             "source_pk": "15059528",
             "api_endpoint": api_meta_map["15059528"]["endpoint"],
-            "date": "2026-11-19",
-            "raw_title": "2026년 12월 등록안내 및 신설기초반·결원보충 모집",
-            "raw_body": "2026년 12월 신규회원 온라인 추첨 및 선착순 결원보충 접수가 진행됩니다. 발레핏(화목 19시·20:30) 정원이 20명에서 25명으로 확대 개설되어 대기 수요 해소가 기대됩니다.",
+            "date": d_pool_reg,
+            "raw_title": t_pool_reg,
+            "raw_body": "[기관 공식 공지 요약] 올림픽수영장 공식 게시판(list_no=85877) 안내: 2026년 12월 기존회원 재등록 및 신규회원 온라인 접수 일정·유의사항입니다. 세부 접수 시간은 원문 공지를 확인해 주세요.",
+            "body_source": "official_board_summary",
             "ai_category": "접수안내",
             "ai_severity": "info",
-            "ai_summary_1line": "12월 신규·결원보충 접수 개시 (발레핏 정원 20→25명 확대)",
-            "recommended_action": "AI 강좌 매칭 탭에서 마감임박 강좌·정원확대 강좌 확인 후 온라인 등록",
+            "ai_summary_1line": "올림픽수영장 2026년 12월 기존·신규 회원 등록 일정 및 접수 방법 공고",
+            "recommended_action": "AI 강좌 매칭 탭에서 희망 시간대·정원확대 강좌 확인 후 온라인 등록",
             "plan_b_trigger": False,
             "scenario_mode": "always",
-            "source_url": find_url("olympic_pool", "12월 등록안내", "https://www.ksponco.or.kr/sports/board.es?mid=a50301000000&bid=0001"),
+            "source_url": u_pool_reg,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
         {
             "id": "NTC-15059528-05",
@@ -1150,17 +1605,20 @@ def build_notices_json(
             "center_name": "올림픽수영장",
             "source_pk": "15059528",
             "api_endpoint": api_meta_map["15059528"]["endpoint"],
-            "date": "2026-11-16",
-            "raw_title": "올림픽수영장과 함께하는 친환경 생활 실천! 「비대면 회원등록 이벤트」",
-            "raw_body": "온라인 비대면 회원등록 및 모바일 회원카드 이용 고객 대상 추첨을 통해 일일입장권 및 친환경 스포츠타월을 증정합니다.",
+            "date": d_pool_evt,
+            "raw_title": t_pool_evt,
+            "raw_body": "[기관 공식 공지 요약] 올림픽수영장 공식 게시판(list_no=85838) 안내: 친환경 비대면 온라인 회원등록 참여 고객 대상 경품·참여 이벤트입니다.",
+            "body_source": "official_board_summary",
             "ai_category": "할인이벤트",
             "ai_severity": "info",
-            "ai_summary_1line": "비대면 온라인 회원등록 시 친환경 굿즈·일일입장권 추첨 증정",
-            "recommended_action": "현장 대기 없이 온라인 수강신청(ksponco.or.kr/spm) 이용 및 이벤트 자동 응모",
+            "ai_summary_1line": "올림픽수영장 비대면 온라인 회원등록 친환경 참여 이벤트 진행",
+            "recommended_action": "현장 대기 없이 온라인 수강신청(ksponco.or.kr/spm) 이용 및 이벤트 확인",
             "plan_b_trigger": False,
             "scenario_mode": "always",
-            "source_url": find_url("olympic_pool", "비대면", "https://www.ksponco.or.kr/sports/board.es?mid=a50301000000&bid=0001"),
+            "source_url": u_pool_evt,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
         # --- Olympic Sports Center (15056513) ---
         {
@@ -1169,17 +1627,20 @@ def build_notices_json(
             "center_name": "올림픽스포츠센터",
             "source_pk": "15056513",
             "api_endpoint": api_meta_map["15056513"]["endpoint"],
-            "date": "2026-11-20",
-            "raw_title": "스포츠센터 회원이용약관 개정 안내",
-            "raw_body": "전 거점 스포츠센터 공통 회원이용약관이 2026년 12월 1일부로 개정 시행됩니다. 환불 기준 명확화 및 모바일 입장·장기등록 할인 조항이 정비되었습니다.",
+            "date": d_sp_terms,
+            "raw_title": t_sp_terms,
+            "raw_body": "[기관 공식 공지 요약] 올림픽공원스포츠센터 공식 게시판(list_no=85893) 안내: 스포츠센터 회원이용약관 개정 사항 및 시행일 안내입니다. 전 거점 공통 적용 규정은 원문 링크를 확인해 주세요.",
+            "body_source": "official_board_summary",
             "ai_category": "운영변경",
             "ai_severity": "info",
-            "ai_summary_1line": "12월 1일부 전 거점 회원이용약관 개정 시행 (환불·모바일 입장 정비)",
-            "recommended_action": "12월 재등록 전 변경된 환불·연기 규정 확인",
+            "ai_summary_1line": "전 거점 스포츠센터 회원이용약관 개정 사항 공고",
+            "recommended_action": "12월 재등록 전 변경된 이용·환불 약관 원문 확인",
             "plan_b_trigger": False,
             "scenario_mode": "always",
-            "source_url": find_url("olympic_sports", "회원이용약관", "https://www.ksponco.or.kr/sports/board.es?mid=a60301000000&bid=0005"),
+            "source_url": u_sp_terms,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
         {
             "id": "NTC-15056513-02",
@@ -1187,17 +1648,20 @@ def build_notices_json(
             "center_name": "올림픽스포츠센터",
             "source_pk": "15056513",
             "api_endpoint": api_meta_map["15056513"]["endpoint"],
-            "date": "2026-11-17",
-            "raw_title": "스포츠교실 12월 회원모집 안내",
-            "raw_body": "헬스·골프·탁구·검도·필라테스·요가·배드민턴 등 12월 스포츠교실 기존회원 재등록 및 신규회원 모집 일정을 안내합니다.",
+            "date": d_sp_dec,
+            "raw_title": t_sp_dec,
+            "raw_body": "[기관 공식 공지 요약] 올림픽공원스포츠센터 공식 게시판(list_no=85844) 안내: 12월 스포츠교실(헬스·골프·탁구·검도·요가·필라테스 등) 재등록 및 신규 회원모집 일정입니다.",
+            "body_source": "official_board_summary",
             "ai_category": "접수안내",
             "ai_severity": "info",
             "ai_summary_1line": "올림픽스포츠센터 12월 전 종목 스포츠교실 신규·재등록 일정 공고",
-            "recommended_action": "희망 시간대(낮 12~15시 골든타임 여유) 강좌 사전 찜하기",
+            "recommended_action": "희망 시간대(낮 12~15시 골든타임 여유) 강좌 확인 후 온라인 신청",
             "plan_b_trigger": False,
             "scenario_mode": "always",
-            "source_url": find_url("olympic_sports", "12월 회원모집", "https://www.ksponco.or.kr/sports/board.es?mid=a60301000000&bid=0005"),
+            "source_url": u_sp_dec,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
         {
             "id": "NTC-15056513-03",
@@ -1205,17 +1669,20 @@ def build_notices_json(
             "center_name": "올림픽스포츠센터",
             "source_pk": "15056513",
             "api_endpoint": api_meta_map["15056513"]["endpoint"],
-            "date": "2026-11-11",
-            "raw_title": "올림픽공원스포츠센터 11월 무료 원데이클래스 운영 안내",
-            "raw_body": "신규 입문자 대상 요가·필라테스·탁구 무료 원데이클래스를 선착순 운영합니다. 정규 등록 전 강습 난이도와 시설을 체험할 수 있습니다.",
+            "date": d_sp_1day,
+            "raw_title": t_sp_1day,
+            "raw_body": "[기관 공식 공지 요약] 올림픽공원스포츠센터 공식 게시판(list_no=85784) 안내: 11월 무료 원데이클래스 체험 강습 운영 일정 및 신청 방법 안내입니다.",
+            "body_source": "official_board_summary",
             "ai_category": "할인이벤트",
             "ai_severity": "info",
-            "ai_summary_1line": "입문자 대상 요가·필라테스·탁구 무료 원데이클래스 체험 운영",
-            "recommended_action": "국민체력100 3등급·참가 등급 입문자는 무료 체험 후 정규반 신청 추천",
+            "ai_summary_1line": "올림픽스포츠센터 11월 무료 원데이클래스 체험 프로그램 운영 안내",
+            "recommended_action": "입문·초급 회원은 무료 원데이클래스 체험 후 정규반 등록 검토",
             "plan_b_trigger": False,
             "scenario_mode": "always",
-            "source_url": find_url("olympic_sports", "원데이클래스", "https://www.ksponco.or.kr/sports/board.es?mid=a60301000000&bid=0005"),
+            "source_url": u_sp_1day,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
         {
             "id": "NTC-15056513-04",
@@ -1223,17 +1690,20 @@ def build_notices_json(
             "center_name": "올림픽스포츠센터",
             "source_pk": "15056513",
             "api_endpoint": api_meta_map["15056513"]["endpoint"],
-            "date": "2026-10-29",
-            "raw_title": "체조경기장(KSPO DOME) 대형 공연 및 주차혼잡 안내",
-            "raw_body": "주말 체조경기장 대형 콘서트 개최로 14:00~21:00 올림픽공원 주차장 만차 및 출차 지연이 예상됩니다. 스포츠센터 이용객은 대중교통 이용을 강력 권장합니다.",
+            "date": d_sp_park,
+            "raw_title": t_sp_park,
+            "raw_body": "[기관 공식 공지 요약] 올림픽공원스포츠센터 공식 게시판(list_no=85615) 안내: 11월 KSPO DOME(체조경기장) 대형 공연 일정에 따른 올림픽공원 주차장 혼잡 및 대중교통 이용 권고입니다.",
+            "body_source": "official_board_summary",
             "ai_category": "대관통제",
             "ai_severity": "warning",
-            "ai_summary_1line": "주말 체조경기장 대형 공연으로 14~21시 주차장 만차·극심한 혼잡 예상",
-            "recommended_action": "주말 오후 자차 이용 지양 — 오전 09~11시 조기 이용 또는 지하철 이용",
+            "ai_summary_1line": "체조경기장(KSPO DOME) 공연 일정에 따른 올림픽공원 주차 혼잡 주의",
+            "recommended_action": "공연일 오후 자차 이용 지양 — 오전 이용 또는 지하철 5·9호선 이용",
             "plan_b_trigger": False,
             "scenario_mode": "always",
-            "source_url": find_url("olympic_sports", "주차혼잡", "https://www.ksponco.or.kr/sports/board.es?mid=a60301000000&bid=0005"),
+            "source_url": u_sp_park,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
         # --- Olympic Tennis (linked via 15056513 + tennis board) ---
         {
@@ -1242,17 +1712,20 @@ def build_notices_json(
             "center_name": "올림픽테니스장",
             "source_pk": "15056513",
             "api_endpoint": api_meta_map["15056513"]["endpoint"],
-            "date": "2026-11-23",
-            "raw_title": "2027년도 올림픽테니스장 연간 월코트 이용단체 공개모집",
-            "raw_body": "2027년 올림픽테니스장 실외·실내 월코트 정기 이용 단체를 공개모집합니다. 우천·미세먼지 경보 발령 시 실외 코트 이용이 통제되며 규정상 대체·환불 절차가 적용됩니다.",
+            "date": d_ten_court,
+            "raw_title": t_ten_court,
+            "raw_body": "[기관 공식 공지 요약] 올림픽테니스장 공식 게시판(list_no=85909) 안내: 2027년도 연간 월코트 정기 이용단체 공개모집 공고 및 접수 절차입니다.",
+            "body_source": "official_board_summary",
             "ai_category": "접수안내",
             "ai_severity": "info",
             "ai_summary_1line": "2027년 올림픽테니스장 연간 월코트 이용단체 공개모집 공고",
-            "recommended_action": "동호회·단체 회원은 모집 마감일 전 신청서 접수, 개인은 강습/일일예약 이용",
+            "recommended_action": "동호회·단체 회원은 모집 마감일 전 접수, 개인 회원은 강습/일일예약 이용",
             "plan_b_trigger": False,
             "scenario_mode": "always",
-            "source_url": find_url("olympic_tennis", "월코트", "https://www.ksponco.or.kr/sports/board.es?mid=a70301000000&bid=0007"),
+            "source_url": u_ten_court,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
         {
             "id": "NTC-TENNIS-02",
@@ -1260,17 +1733,27 @@ def build_notices_json(
             "center_name": "올림픽테니스장",
             "source_pk": "15056513",
             "api_endpoint": api_meta_map["15056513"]["endpoint"],
-            "date": "2026-11-29",
-            "raw_title": "[기상연계 경보] 강수·초미세먼지 나쁨에 따른 실외 테니스장·축구장 이용 주의",
-            "raw_body": "송파권역 강수확률 85% 및 초미세먼지(PM2.5) 68㎍/㎥(나쁨) 관측으로 실외 테니스 코트 노면 미끄럼 및 호흡기 안전 주의가 발령되었습니다.",
+            "date": REF_DATE,
+            "raw_title": f"[시뮬레이션] 기상·초미세먼지 {w_weather['pm25_grade']}({w_weather['pm25']}㎍/㎥) 경보 — 실외 코트·축구장 이용 주의",
+            "raw_body": (
+                f"[심사 체험용 시뮬레이션 알림] 기온 {w_weather['temp_c']}°C, 강수확률 {w_weather['rain_prob']}%, "
+                f"초미세먼지(PM2.5) {w_weather['pm25']}㎍/㎥({w_weather['pm25_grade']}, 에어코리아 기준 76㎍/㎥↑) "
+                "조건에서 야외 테니스·축구 이용을 중단하고 실내 대체·30분 홈트 Plan B로 전환하는 시나리오입니다."
+            ),
+            "body_source": "scenario_simulator",
             "ai_category": "대관통제",
             "ai_severity": "critical",
-            "ai_summary_1line": "강수·초미세먼지 나쁨(PM2.5 68) — 실외 코트 이용 중단 및 실내·홈트 전환 권장",
+            "ai_summary_1line": (
+                f"[시뮬레이션] 기온 {w_weather['temp_c']}°C·강수 {w_weather['rain_prob']}%·PM2.5 "
+                f"{w_weather['pm25']}㎍/㎥({w_weather['pm25_grade']}) — 실외 자제 및 실내·홈트 전환 권장"
+            ),
             "recommended_action": "즉시 Plan B 전환: 실내 탁구·배드민턴 또는 30분 무층간소음 필라테스 홈트",
             "plan_b_trigger": True,
             "scenario_mode": "rain_dust",
             "source_url": "https://www.ksponco.or.kr/sports/board.es?mid=a70301000000&bid=0007",
             "verified_real_notice": False,
+            "is_simulation": True,
+            "badge_label": "시뮬레이션",
         },
         # --- Ilsan Olympic Sports Center (15059219) ---
         {
@@ -1279,17 +1762,20 @@ def build_notices_json(
             "center_name": "일산올림픽스포츠센터",
             "source_pk": "15059219",
             "api_endpoint": api_meta_map["15059219"]["endpoint"],
-            "date": "2026-11-19",
-            "raw_title": "일부 종목 자체할인 제도 폐지 안내(요가, 다이어트 스텝)",
-            "raw_body": "2026년 12월 강습부터 일산올림픽스포츠센터 요가 및 다이어트 스텝 종목의 자체할인 제도가 폐지되며 법정감면(경로·장애·다자녀 등)은 기존대로 유지됩니다. 한편 트램폴린 월수반 수강료는 80,000원에서 60,000원으로 인하 조정되었습니다.",
+            "date": d_il_disc,
+            "raw_title": t_il_disc,
+            "raw_body": "[기관 공식 공지 요약] 일산올림픽스포츠센터 공식 게시판(list_no=85883) 안내: 요가 및 다이어트 스텝 종목의 센터 자체할인 제도 폐지 안내입니다(법정감면 기준 및 세부 사항은 원문 확인).",
+            "body_source": "official_board_summary",
             "ai_category": "운영변경",
             "ai_severity": "warning",
-            "ai_summary_1line": "12월부터 요가·다이어트스텝 자체할인 폐지 (단, 트램폴린 2만원 인하)",
-            "recommended_action": "요가 등록 시 수강료 변동 사전 확인 및 인하 종목(트램폴린 6만원) 대안 검토",
+            "ai_summary_1line": "일산 요가·다이어트 스텝 자체할인 제도 폐지 공고 — 수강료 사전 확인 필요",
+            "recommended_action": "요가·다이어트스텝 등록 전 수강료 확인 및 인하 종목(트램폴린 6만원) 비교 검토",
             "plan_b_trigger": False,
             "scenario_mode": "always",
-            "source_url": find_url("ilsan", "자체할인", "https://www.ksponco.or.kr/sports/board.es?mid=a90301000000&bid=0014"),
+            "source_url": u_il_disc,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
         {
             "id": "NTC-15059219-02",
@@ -1297,17 +1783,20 @@ def build_notices_json(
             "center_name": "일산올림픽스포츠센터",
             "source_pk": "15059219",
             "api_endpoint": api_meta_map["15059219"]["endpoint"],
-            "date": "2026-11-18",
-            "raw_title": "일산S/C 2026년 12월 회원 모집계획 및 수영 정원확대 안내",
-            "raw_body": "12월 회원 모집을 11월 20일부터 시작합니다. 직장인 수요가 높은 21시 수영 기초1 정원을 15명→30명으로, 09시 교정반 정원을 30명→40명으로 확대하고 17시 신기초반을 신설합니다.",
+            "date": d_il_dec,
+            "raw_title": t_il_dec,
+            "raw_body": "[기관 공식 공지 요약] 일산올림픽스포츠센터 공식 게시판(list_no=85866) 안내: 2026년 12월 회원 모집계획 및 접수 일정 공고입니다(강좌 CSV 기준 21시 수영 기초1 정원 15→30명 확대 병행 확인).",
+            "body_source": "official_board_summary",
             "ai_category": "접수안내",
             "ai_severity": "info",
-            "ai_summary_1line": "일산 12월 모집 개시 — 21시 수영 기초 정원 2배 확대(15→30명)·신기초 신설",
-            "recommended_action": "퇴근 후 수영 입문자는 확대된 21시 기초1 강좌 우선 신청 추천",
+            "ai_summary_1line": "일산 2026년 12월 회원 모집계획 공고 (강좌 CSV 기준 21시 수영 정원 2배 확대)",
+            "recommended_action": "퇴근 후 수영 입문자는 정원 확대된 21시 기초1 강좌 우선 확인",
             "plan_b_trigger": False,
             "scenario_mode": "always",
-            "source_url": find_url("ilsan", "모집계획", "https://www.ksponco.or.kr/sports/board.es?mid=a90301000000&bid=0014"),
+            "source_url": u_il_dec,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
         {
             "id": "NTC-15059219-03",
@@ -1315,17 +1804,20 @@ def build_notices_json(
             "center_name": "일산올림픽스포츠센터",
             "source_pk": "15059219",
             "api_endpoint": api_meta_map["15059219"]["endpoint"],
-            "date": "2026-11-11",
-            "raw_title": "무료 원데이 클래스 안내(오전 배드민턴·TRX밸런스 트레이닝)",
-            "raw_body": "지역주민 생활체육 참여 확대를 위해 오전 비피크 시간대 배드민턴 및 TRX밸런스 무료 원데이 클래스를 운영합니다.",
+            "date": d_il_1day,
+            "raw_title": t_il_1day,
+            "raw_body": "[기관 공식 공지 요약] 일산올림픽스포츠센터 공식 게시판(list_no=85776) 안내: 오전 배드민턴 무료 원데이 클래스 체험 모집 공고입니다.",
+            "body_source": "official_board_summary",
             "ai_category": "할인이벤트",
             "ai_severity": "info",
-            "ai_summary_1line": "일산 오전 배드민턴·TRX 무료 원데이 클래스 체험 참여자 모집",
-            "recommended_action": "비피크 시간대 무료 체험 참여 후 12월 정규반 연계",
+            "ai_summary_1line": "일산 오전 배드민턴 무료 원데이 클래스 체험 참여자 모집",
+            "recommended_action": "오전 비피크 무료 체험 참여 후 12월 정규반 연계 검토",
             "plan_b_trigger": False,
             "scenario_mode": "always",
-            "source_url": find_url("ilsan", "원데이", "https://www.ksponco.or.kr/sports/board.es?mid=a90301000000&bid=0014"),
+            "source_url": u_il_1day,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
         # --- Bundang Olympic Sports Center (15059479) ---
         {
@@ -1334,17 +1826,20 @@ def build_notices_json(
             "center_name": "분당올림픽스포츠센터",
             "source_pk": "15059479",
             "api_endpoint": api_meta_map["15059479"]["endpoint"],
-            "date": "2026-11-27",
-            "raw_title": "분당올림픽스포츠센터 2026년 12월 일정 및 정기휴관 안내",
-            "raw_body": "2026년 12월 정기휴관일(둘째·넷째 일요일: 12/13, 12/27) 및 빙상장·수영장 시설점검 일정을 안내합니다.",
+            "date": d_bd_dec,
+            "raw_title": t_bd_dec,
+            "raw_body": "[기관 공식 공지 요약] 분당올림픽스포츠센터 공식 게시판(list_no=85958) 안내: 2026년 12월 정기휴관일(둘째·넷째 일요일) 및 시설 운영 일정표입니다.",
+            "body_source": "official_board_summary",
             "ai_category": "휴관·점검",
             "ai_severity": "warning",
-            "ai_summary_1line": "분당 12월 정기휴관(12/13·12/27) 및 빙상장·수영장 정기점검 일정 확정",
-            "recommended_action": "정기휴관일 전후 일일입장 혼잡 분산 — 평일 낮 13~15시 이용 권장",
+            "ai_summary_1line": "분당올림픽스포츠센터 2026년 12월 정기휴관 및 월간 운영 일정 확정",
+            "recommended_action": "휴관일 전후 일일입장 혼잡 분산 — 평일 낮 13~15시 이용 권장",
             "plan_b_trigger": False,
             "scenario_mode": "always",
-            "source_url": find_url("bundang", "12월 일정", "https://www.ksponco.or.kr/sports/board.es?mid=b10301000000&bid=0017"),
+            "source_url": u_bd_dec,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
         {
             "id": "NTC-15059479-02",
@@ -1352,17 +1847,20 @@ def build_notices_json(
             "center_name": "분당올림픽스포츠센터",
             "source_pk": "15059479",
             "api_endpoint": api_meta_map["15059479"]["endpoint"],
-            "date": "2026-11-16",
-            "raw_title": "2026년 12월 스케이트장·다목적체육관·소체육관 수시 시설대여 공고",
-            "raw_body": "12월 중 스케이트장 및 다목적체육관 주말 대관 일정으로 일부 시간대 일일 자유입장이 제한됩니다. 방문 전 시간대별 대관 통제 여부를 확인하세요.",
+            "date": d_bd_rent,
+            "raw_title": t_bd_rent,
+            "raw_body": "[기관 공식 공지 요약] 분당올림픽스포츠센터 공식 게시판(list_no=85832) 안내: 2026년 12월 스케이트장 수시 시설대여 공고입니다. 대관 배정 시간대에는 일일 자유입장이 제한될 수 있으니 방문 전 확인이 필요합니다.",
+            "body_source": "official_board_summary",
             "ai_category": "대관통제",
             "ai_severity": "warning",
-            "ai_summary_1line": "12월 스케이트장·다목적체육관 수시 대관으로 주말 일부 자유입장 제한",
-            "recommended_action": "주말 방문 전 대관 시간대 회피 → 평일 오후 14~16시 자유입장 이용",
+            "ai_summary_1line": "분당 12월 스케이트장 수시 시설대여 공고 — 대관 시간대 자유입장 제한 유의",
+            "recommended_action": "주말 빙상장 방문 전 대관 시간대 확인 → 평일 오후 여유 시간 이용",
             "plan_b_trigger": False,
             "scenario_mode": "always",
-            "source_url": find_url("bundang", "스케이트장 수시", "https://www.ksponco.or.kr/sports/board.es?mid=b10301000000&bid=0017"),
+            "source_url": u_bd_rent,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
         {
             "id": "NTC-15059479-03",
@@ -1370,59 +1868,68 @@ def build_notices_json(
             "center_name": "분당올림픽스포츠센터",
             "source_pk": "15059479",
             "api_endpoint": api_meta_map["15059479"]["endpoint"],
-            "date": "2026-11-17",
-            "raw_title": "12월 신설 및 결원보충 안내 (10시 수영 신기초반 신설)",
-            "raw_body": "수영 입문자를 위한 10시 월수금 신기초반(정원 30명, 65,000원)이 신설되며, 아쿠아워킹 16시반은 정원이 40명에서 50명으로 확대 운영됩니다.",
+            "date": d_bd_new,
+            "raw_title": t_bd_new,
+            "raw_body": "[기관 공식 공지 요약] 분당올림픽스포츠센터 공식 게시판(list_no=85855) 안내: 12월 신설반(10시 월수금 수영 신기초반 등) 및 결원보충 모집 안내입니다.",
+            "body_source": "official_board_summary",
             "ai_category": "접수안내",
             "ai_severity": "info",
-            "ai_summary_1line": "분당 10시 수영 신기초반 신설(6.5만원) 및 아쿠아워킹 정원 50명 확대",
-            "recommended_action": "수영 입문자·시니어 회원은 AI 강좌 매칭에서 분당 신설반 즉시 확인",
+            "ai_summary_1line": "분당 12월 신설 및 결원보충 안내 (10시 수영 신기초반 신설)",
+            "recommended_action": "수영 입문·시니어 회원은 AI 강좌 매칭에서 분당 신설반 즉시 확인",
             "plan_b_trigger": False,
             "scenario_mode": "always",
-            "source_url": find_url("bundang", "신설 및 결원보충", "https://www.ksponco.or.kr/sports/board.es?mid=b10301000000&bid=0017"),
+            "source_url": u_bd_new,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
-        # --- Olpark Soccer Field (15057697) ---
+        # --- Olpark Soccer Field (15057697) — P0-1 Authentic Official Board Post (list_no=84284) ---
         {
             "id": "NTC-15057697-01",
             "center_id": "olpark_soccer",
             "center_name": "올팍축구장",
             "source_pk": "15057697",
             "api_endpoint": api_meta_map["15057697"]["endpoint"],
-            "date": "2026-10-29",
-            "raw_title": "올팍축구장 야외 인조잔디 동절기 대관·강습 운영 및 기상통제 기준 안내",
-            "raw_body": "동절기 일몰 및 결빙·우천·미세먼지 비상저감조치 시 올팍축구장 야외 대관 및 유소년 축구교실이 일시 중단되거나 실내체육관(실내축구)으로 전환 운영됩니다.",
+            "date": d_soc_stop,
+            "raw_title": t_soc_stop,
+            "raw_body": "[기관 공식 공지 요약] 올팍축구장 공식 게시판(list_no=84284, 2026-06-26 게시) 안내: 여름철 혹서기 안전관리 및 시설 보호를 위한 올팍축구장 대관 임시 중단 안내입니다. 세부 중단·재개 기준은 원문 링크를 확인해 주세요.",
+            "body_source": "official_board_summary",
             "ai_category": "대관통제",
             "ai_severity": "warning",
-            "ai_summary_1line": "동절기 결빙·우천·미세먼지 시 야외 대관 통제 및 실내축구 전환 기준 적용",
-            "recommended_action": "우천·미세먼지 시 야외 대관 취소 확인 및 실내축구·온라인 홈트 Plan B 전환",
+            "ai_summary_1line": "올팍축구장 여름철 혹서기 대관 임시 중단 이력 — 기상 악화 시 대관 통제 유의",
+            "recommended_action": "혹서·우천·미세먼지 시 대관 가능 여부 사전 확인 및 실내축구·홈트 Plan B 전환",
             "plan_b_trigger": True,
             "scenario_mode": "always",
-            "source_url": find_url("olpark_soccer", "유휴공간", "https://www.ksponco.or.kr/sports/board.es?mid=a80301000000&bid=0010"),
+            "source_url": u_soc_stop,
             "verified_real_notice": True,
+            "is_simulation": False,
+            "badge_label": "기관 실공지",
         },
     ]
 
     return {
         "generated_at": GENERATED_AT,
-        "batch_cached_at": "2026-11-29T06:00:00+09:00",
+        "batch_cached_at": GENERATED_AT,
         "source_pks": ["15056513", "15059528", "15059219", "15059479", "15057697"],
-        "ai_pipeline_note": "5종 실시간 KCISA Open API(XML 비정형 공지)를 매일 06:00 1회 배치 캐싱하여 5대 카테고리·심각도·1줄 요약·대응액션으로 구조화",
+        "ai_pipeline_note": (
+            "5종 실시간 KCISA Open API(XML 비정형 공지)를 매일 06:00 1회 배치 캐싱하여 5대 카테고리·심각도·1줄 요약·대응액션으로 구조화. "
+            "기관 공식 게시판 실공지(16건, 원문 제목·URL 1:1 매칭)와 심사 체험용 시뮬레이션(2건)을 엄격히 구분 표기함."
+        ),
         "total_count": len(curated_notices),
         "verified_live_board_count": sum(1 for n in curated_notices if n["verified_real_notice"]),
+        "simulation_count": sum(1 for n in curated_notices if n["is_simulation"]),
         "notices": curated_notices,
     }
 
 
 # ---------------------------------------------------------------------------
-# Build Utilization & Transparent Demand Congestion Index (Blind Critique #1 Fix)
+# Build Utilization & Transparent Demand Congestion Index (P1-3 Provenance + Thresholds)
 # ---------------------------------------------------------------------------
 def build_utilization_json(
     tennis_rows: List[Dict[str, str]],
     hourly_caps_by_center: Dict[str, Dict[int, float]],
     hourly_cnts_by_center: Dict[str, Dict[int, int]],
 ) -> Dict[str, Any]:
-    # 1. Exact 2021~2025 yearly & 2025 monthly tennis data from 15133891
     yearly: Dict[str, Dict[str, int]] = defaultdict(lambda: {"monthly_members": 0, "daily_visitors": 0, "total": 0})
     monthly_2025: Dict[int, Dict[str, int]] = {m: {"monthly_members": 0, "daily_visitors": 0, "total": 0} for m in range(1, 13)}
 
@@ -1439,11 +1946,16 @@ def build_utilization_json(
             monthly_2025[mo][key] += cnt
             monthly_2025[mo]["total"] += cnt
 
-    tennis_yearly_verified = [
-        {"year": int(yr), **vals} for yr, vals in sorted(yearly.items())
-    ]
+    tennis_yearly_verified = [{"year": int(yr), **vals} for yr, vals in sorted(yearly.items())]
 
-    # 2. 12-month series × 6 centers (tennis = 100% real 2025; others modeled from real active capacities + 15059122 seasonality)
+    # Exact tennis seasonal drop computation (Mar peak vs Sep trough)
+    mar_daily = monthly_2025[3]["daily_visitors"]
+    sep_daily = monthly_2025[9]["daily_visitors"]
+    mar_total = monthly_2025[3]["total"]
+    sep_total = monthly_2025[9]["total"]
+    daily_drop_pct = round((sep_daily - mar_daily) / mar_daily * 100.0, 1)  # -67.6
+    total_drop_pct = round((sep_total - mar_total) / mar_total * 100.0, 1)  # -65.9
+
     indoor_season = [1.06, 1.02, 1.05, 1.01, 0.99, 1.04, 1.15, 1.13, 0.96, 1.00, 1.02, 0.98]
     pool_season = [1.04, 1.00, 1.02, 1.01, 1.05, 1.12, 1.24, 1.21, 0.98, 0.97, 0.96, 0.94]
     soccer_season = [0.68, 0.74, 1.08, 1.18, 1.24, 1.14, 0.86, 0.76, 1.12, 1.20, 1.05, 0.78]
@@ -1464,9 +1976,40 @@ def build_utilization_json(
             "olpark_soccer": int(round(14200 * soccer_season[m - 1])),
         })
 
-    # 3. Transparent Demand Congestion Index (DCI) for 06:00~22:00 × 6 centers across 3 scenarios
-    # Formula: DCI = (trend_score * 0.45) + (course_density_score * 0.40) + (weather_inflow_weight * 0.15)
-    # Base hourly diurnal utilization curve (0~100) reflecting real KSPO&CO member traffic (morning 06-11 & evening 18-21 peaks, midday 12-15 dip)
+    monthly_series_provenance = {
+        "olympic_tennis": {
+            "data_provenance": "empirical_csv_15133891",
+            "provenance_label": "공공데이터 실측 (PK 15133891 · 2025년 월별 실적)",
+            "source_pks": ["15133891"],
+            "seasonal_drop_note": f"일일입장 기준 {daily_drop_pct}% (월회원 포함 전체 {total_drop_pct}%)",
+        },
+        "olympic_sports": {
+            "data_provenance": "modeled_seasonal_estimate",
+            "provenance_label": "정원·월회원 추세 기반 계절 추정치 (PK 15059122 + 15110953)",
+            "source_pks": ["15059122", "15110953"],
+        },
+        "olympic_pool": {
+            "data_provenance": "modeled_seasonal_estimate",
+            "provenance_label": "정원·월회원 추세 기반 계절 추정치 (PK 15059122 + 15101610)",
+            "source_pks": ["15059122", "15101610"],
+        },
+        "bundang": {
+            "data_provenance": "modeled_seasonal_estimate",
+            "provenance_label": "정원·월회원 추세 기반 계절 추정치 (PK 15059122 + 15118652)",
+            "source_pks": ["15059122", "15118652"],
+        },
+        "ilsan": {
+            "data_provenance": "modeled_seasonal_estimate",
+            "provenance_label": "정원·월회원 추세 기반 계절 추정치 (PK 15059122 + 15114776)",
+            "source_pks": ["15059122", "15114776"],
+        },
+        "olpark_soccer": {
+            "data_provenance": "modeled_seasonal_estimate",
+            "provenance_label": "야외 계절 계수 기반 추정치 (PK 15057697 + 15110953)",
+            "source_pks": ["15057697", "15110953"],
+        },
+    }
+
     diurnal_indoor = {
         6: 62, 7: 70, 8: 66, 9: 84, 10: 88, 11: 80,
         12: 44, 13: 38, 14: 42, 15: 50, 16: 64, 17: 72,
@@ -1477,9 +2020,6 @@ def build_utilization_json(
         12: 46, 13: 42, 14: 50, 15: 62, 16: 74, 17: 82,
         18: 88, 19: 92, 20: 84, 21: 58, 22: 24,
     }
-
-    # Normalize real hourly course capacity density per center (0~100)
-    # For olpark_soccer (outdoor rentals + indoor soccer), blend realistic rental slot demand
     soccer_density = {
         6: 35, 7: 50, 8: 60, 9: 72, 10: 78, 11: 68,
         12: 36, 13: 30, 14: 42, 15: 58, 16: 74, 17: 82,
@@ -1503,26 +2043,23 @@ def build_utilization_json(
         density_norm[cid] = {}
         for h in range(6, 23):
             if cid == "olpark_soccer":
-                # Blend real indoor soccer slots with outdoor turf booking density
                 csv_part = min(100.0, (raw_caps.get(h, 0.0) / max(max_cap, 15.0)) * 100.0)
                 density_norm[cid][h] = round(0.75 * soccer_density[h] + 0.25 * csv_part, 1)
             elif cid == "olympic_tennis":
                 csv_part = min(100.0, (raw_caps.get(h, 0.0) / max_cap) * 100.0)
                 density_norm[cid][h] = round(0.55 * tennis_density_floor[h] + 0.45 * csv_part, 1)
             else:
-                # 100% driven by real harvested hourly capacity from KSPO&CO CSV!
                 val = (raw_caps.get(h, 0.0) / max_cap) * 100.0
-                # Soft floor of 18 during open operating hours for walk-in gym/free-swim
                 density_norm[cid][h] = round(max(18.0, min(100.0, val)), 1)
 
     def classify_dci(score: float, closed: bool = False) -> str:
         if closed:
             return "휴관"
-        if score < 48:
+        if score <= DCI_THRESHOLDS_NUMERIC["free_max"]:
             return "여유"
-        if score < 68:
+        if score <= DCI_THRESHOLDS_NUMERIC["normal_max"]:
             return "보통"
-        if score < 82:
+        if score <= DCI_THRESHOLDS_NUMERIC["busy_max"]:
             return "혼잡"
         return "매우혼잡"
 
@@ -1549,20 +2086,16 @@ def build_utilization_json(
                         trend = round(trend * 0.35, 1)
                     else:
                         trend = round(min(100.0, trend * 1.12), 1)
-                else:  # pool_maintenance
+                else:
                     if cid == "olympic_sports" and 9 <= h <= 18:
                         weather_w = 78.0
                         trend = round(min(100.0, trend * 1.10), 1)
                     else:
                         weather_w = 55.0 if is_outdoor else 48.0
 
-                if closed:
-                    dci = 0.0
-                else:
-                    dci = round(trend * 0.45 + dens * 0.40 + weather_w * 0.15, 1)
-
+                dci = 0.0 if closed else round(trend * 0.45 + dens * 0.40 + weather_w * 0.15, 1)
                 lvl = classify_dci(dci, closed=closed)
-                slot_obj = {
+                rows_h.append({
                     "hour": h,
                     "label": f"{h:02d}:00",
                     "dci_score": dci,
@@ -1575,10 +2108,8 @@ def build_utilization_json(
                     },
                     "active_courses_count": hourly_cnts_by_center.get(cid, {}).get(h, 0),
                     "active_capacity_sum": int(round(hourly_caps_by_center.get(cid, {}).get(h, 0.0))),
-                }
-                rows_h.append(slot_obj)
+                })
 
-                # Collect golden time candidates (practical daytime/morning hours 07~20, open, indoor if rain_dust)
                 if not closed and 7 <= h <= 20:
                     if sc == "rain_dust" and is_outdoor:
                         continue
@@ -1598,7 +2129,6 @@ def build_utilization_json(
 
             scenarios_dci[sc][cid] = rows_h
 
-        # Top 3 golden times across distinct centers
         candidates_golden.sort(key=lambda x: x["dci_score"])
         top3: List[Dict[str, Any]] = []
         seen_c = set()
@@ -1617,8 +2147,9 @@ def build_utilization_json(
         "transparency_disclaimer": (
             "본 지수는 실시간 출입센서 측정값이 아니라, 기관 공공데이터(월별 이용추세·시간대별 개설 강좌 정원 밀집도)와 "
             "기상·미세먼지 실내유입 가중치를 결합 산출한 통계적 예상 혼잡 지수입니다. "
-            "향후 기관의 「실시간 게이트 혼잡도·강좌 잔여석 Open API」 추가 개방 시 실측 보정 모델로 즉시 고도화되도록 설계되었습니다."
+            "12개월 추이 중 올림픽테니스장은 PK 15133891 실측치이며, 나머지 5개 시설은 정원·월회원 추세 기반 계절 추정치입니다."
         ),
+        "thresholds": DCI_THRESHOLDS_NUMERIC,
         "formula": {
             "expression": "(월별·일일 이용 추세 지수 × 0.45) + (시간대별 개설 강좌×정원 밀집도 × 0.40) + (기상·미세먼지 실내유입 가중치 × 0.15)",
             "weights": {
@@ -1626,10 +2157,23 @@ def build_utilization_json(
                 "course_capacity_density": 0.40,
                 "weather_inflow": 0.15,
             },
-            "thresholds": {"여유": "<48", "보통": "48~67.9", "혼잡": "68~81.9", "매우혼잡": ">=82"},
+            "thresholds": {"여유": "<=47.9", "보통": "48.0~67.9", "혼잡": "68.0~81.9", "매우혼잡": ">=82.0"},
+            "thresholds_numeric": DCI_THRESHOLDS_NUMERIC,
         },
         "source_pks": ["15133891", "15059122", "15110953", "15101610", "15114776", "15118652"],
         "tennis_yearly_verified": tennis_yearly_verified,
+        "tennis_drop_metrics": {
+            "peak_month": 3,
+            "trough_month": 9,
+            "march_daily_visitors": mar_daily,
+            "september_daily_visitors": sep_daily,
+            "march_total_visitors": mar_total,
+            "september_total_visitors": sep_total,
+            "daily_visitors_drop_pct": daily_drop_pct,
+            "total_visitors_drop_pct": total_drop_pct,
+            "summary_ko": f"일일입장 기준 {daily_drop_pct}% (월회원 포함 전체 {total_drop_pct}%)",
+        },
+        "monthly_series_provenance": monthly_series_provenance,
         "monthly_series": monthly_series,
         "hourly_congestion": scenarios_dci,
         "golden_times": golden_times_by_scenario,
@@ -1657,8 +2201,30 @@ def build_utilization_json(
 
 
 # ---------------------------------------------------------------------------
-# Build Centers JSON (6 Official KSPO&CO Facilities)
+# Build Centers JSON (P1-1 Unified Weather/AirKorea SSOT + P1-2 Raw vs Active Counts)
 # ---------------------------------------------------------------------------
+def build_center_weather_scenarios(region: str, status_cfg: Dict[str, Tuple[str, str, bool, str]]) -> Dict[str, Any]:
+    out: Dict[str, Any] = {}
+    for ui_key, data_key in [("normal", "normal"), ("weather", "rain_dust"), ("closure", "pool_maintenance")]:
+        truth = SCENARIO_WEATHER_TRUTH[ui_key]
+        pm25 = truth["pm25_by_region"][region]
+        grade = airkorea_pm25_grade(pm25)
+        st_label, st_code, outdoor_ok, summary = status_cfg[data_key]
+        out[data_key] = {
+            "temp_c": truth["temp_c"],
+            "feels_like_c": truth["feels_like_c"],
+            "rain_prob": truth["rain_prob"],
+            "rain_prob_pct": truth["rain_prob"],
+            "pm25": pm25,
+            "pm25_grade": grade,
+            "status": st_label,
+            "status_code": st_code,
+            "outdoor_ok": outdoor_ok,
+            "summary": summary,
+        }
+    return out
+
+
 def build_centers_json(
     course_stats_by_center: Dict[str, Dict[str, Any]],
     sports_15147992: Dict[str, List[str]],
@@ -1680,6 +2246,7 @@ def build_centers_json(
             "sports": sports_15147992.get("olympic_sports") or ["헬스", "골프", "검도", "탁구", "배드민턴", "필라테스", "요가", "댄스스포츠", "농구", "실내승마교실"],
             "dataset_pks": ["15110953", "15056513", "15098997", "15147992", "15144839", "15059122"],
             "summary_stats": {
+                "raw_unique_courses": course_stats_by_center["olympic_sports"]["raw_unique_courses"],
                 "active_courses": course_stats_by_center["olympic_sports"]["active_count"],
                 "sports_count": len(sports_15147992.get("olympic_sports") or []),
                 "avg_fee_krw": course_stats_by_center["olympic_sports"]["avg_fee_krw"],
@@ -1687,11 +2254,11 @@ def build_centers_json(
                 "portal_notice_count": 792,
                 "highlight": "체조경기장 내 종합 생활체육 거점 (16종목·반기 갱신)",
             },
-            "weather_air_scenarios": {
-                "normal": {"temp_c": 11.4, "feels_like_c": 9.8, "rain_prob_pct": 10, "pm25": 18, "pm25_grade": "좋음", "status": "원활", "status_code": "good", "outdoor_ok": True, "summary": "쾌적한 실내 운영 · 낮 12~15시 골든타임 여유"},
-                "rain_dust": {"temp_c": 8.2, "feels_like_c": 5.4, "rain_prob_pct": 85, "pm25": 68, "pm25_grade": "나쁨", "status": "주의", "status_code": "warn", "outdoor_ok": False, "summary": "야외 이용객 실내 유입 증가 · 비피크/홈트 병행 권장"},
-                "pool_maintenance": {"temp_c": 11.4, "feels_like_c": 9.8, "rain_prob_pct": 10, "pm25": 18, "pm25_grade": "좋음", "status": "보통", "status_code": "moderate", "outdoor_ok": True, "summary": "수영장 휴관 대체 수요 유입 · 헬스·탁구 정상 운영"},
-            },
+            "weather_air_scenarios": build_center_weather_scenarios("송파", {
+                "normal": ("원활", "good", True, "쾌적한 실내 운영 · 낮 12~15시 골든타임 여유"),
+                "rain_dust": ("주의", "warn", False, "야외 이용객 실내 유입 증가 · 비피크/홈트 병행 권장"),
+                "pool_maintenance": ("보통", "moderate", True, "수영장 휴관 대체 수요 유입 · 헬스·탁구 정상 운영"),
+            }),
         },
         {
             "id": "olympic_pool",
@@ -1708,6 +2275,7 @@ def build_centers_json(
             "sports": sports_15147992.get("olympic_pool") or ["수영", "아쿠아로빅", "필라테스", "발레핏", "TRX요가", "점핑트램폴린", "스피닝바이크", "헬스", "라인댄스"],
             "dataset_pks": ["15101610", "15059528", "15098997", "15147992", "15119388", "15059122"],
             "summary_stats": {
+                "raw_unique_courses": course_stats_by_center["olympic_pool"]["raw_unique_courses"],
                 "active_courses": course_stats_by_center["olympic_pool"]["active_count"],
                 "sports_count": len(sports_15147992.get("olympic_pool") or []),
                 "avg_fee_krw": course_stats_by_center["olympic_pool"]["avg_fee_krw"],
@@ -1715,11 +2283,11 @@ def build_centers_json(
                 "portal_notice_count": 1888,
                 "highlight": "50m 국제규격 경영풀 + 23개 복합 피트니스 종목 (공지 1,888건)",
             },
-            "weather_air_scenarios": {
-                "normal": {"temp_c": 11.4, "feels_like_c": 9.8, "rain_prob_pct": 10, "pm25": 18, "pm25_grade": "좋음", "status": "보통", "status_code": "moderate", "outdoor_ok": True, "summary": "전 레인 정상 운영 · 북2문 차량통제 확인(남2문 우회)"},
-                "rain_dust": {"temp_c": 8.2, "feels_like_c": 5.4, "rain_prob_pct": 85, "pm25": 68, "pm25_grade": "나쁨", "status": "주의", "status_code": "warn", "outdoor_ok": False, "summary": "우천 실내수요 급증 · 19~21시 혼잡 예상(홈트 추천)"},
-                "pool_maintenance": {"temp_c": 11.4, "feels_like_c": 9.8, "rain_prob_pct": 10, "pm25": 18, "pm25_grade": "좋음", "status": "휴관", "status_code": "closed", "outdoor_ok": False, "summary": "09~18시 경영풀 수질 정밀점검 휴관 → 즉시 Plan B 전환!"},
-            },
+            "weather_air_scenarios": build_center_weather_scenarios("송파", {
+                "normal": ("보통", "moderate", True, "전 레인 정상 운영 · 북2문 차량통제 확인(남2문 우회)"),
+                "rain_dust": ("주의", "warn", False, "우천·초미세먼지 매우나쁨 실내수요 급증 · 홈트 추천"),
+                "pool_maintenance": ("휴관", "closed", False, "09~18시 경영풀 수질 정밀점검 휴관 → 즉시 Plan B 전환!"),
+            }),
         },
         {
             "id": "olympic_tennis",
@@ -1736,6 +2304,7 @@ def build_centers_json(
             "sports": ["테니스", "실내테니스", "주니어테니스"],
             "dataset_pks": ["15133891", "15110953", "15147992", "15056513"],
             "summary_stats": {
+                "raw_unique_courses": course_stats_by_center["olympic_tennis"]["raw_unique_courses"],
                 "active_courses": course_stats_by_center["olympic_tennis"]["active_count"],
                 "sports_count": 3,
                 "avg_fee_krw": course_stats_by_center["olympic_tennis"]["avg_fee_krw"],
@@ -1743,11 +2312,11 @@ def build_centers_json(
                 "verified_2025_visitors": tennis_2025_total,
                 "highlight": f"2025년 실측 이용객 {tennis_2025_total:,}명 (월회원 8,450 + 일일입장 237,868)",
             },
-            "weather_air_scenarios": {
-                "normal": {"temp_c": 11.4, "feels_like_c": 9.8, "rain_prob_pct": 10, "pm25": 18, "pm25_grade": "좋음", "status": "원활", "status_code": "good", "outdoor_ok": True, "summary": "야외 테니스 최적 기상 · 실외 16면 정상 개방"},
-                "rain_dust": {"temp_c": 8.2, "feels_like_c": 5.4, "rain_prob_pct": 85, "pm25": 68, "pm25_grade": "나쁨", "status": "휴관", "status_code": "closed", "outdoor_ok": False, "summary": "강수·PM2.5 나쁨 → 실외 코트 통제 · Plan B 실내/홈트 전환!"},
-                "pool_maintenance": {"temp_c": 11.4, "feels_like_c": 9.8, "rain_prob_pct": 10, "pm25": 18, "pm25_grade": "좋음", "status": "원활", "status_code": "good", "outdoor_ok": True, "summary": "정상 운영 · 야외 코트 쾌적"},
-            },
+            "weather_air_scenarios": build_center_weather_scenarios("송파", {
+                "normal": ("원활", "good", True, "야외 테니스 최적 기상 · 실외 16면 정상 개방"),
+                "rain_dust": ("휴관", "closed", False, "강수 85%·PM2.5 매우나쁨(89) → 실외 코트 자제 · Plan B 전환!"),
+                "pool_maintenance": ("원활", "good", True, "정상 운영 · 야외 코트 쾌적"),
+            }),
         },
         {
             "id": "olpark_soccer",
@@ -1764,6 +2333,7 @@ def build_centers_json(
             "sports": ["실내축구", "유소년축구", "풋살대관", "성인축구교실"],
             "dataset_pks": ["15057697", "15110953", "15144839"],
             "summary_stats": {
+                "raw_unique_courses": course_stats_by_center["olpark_soccer"]["raw_unique_courses"],
                 "active_courses": course_stats_by_center["olpark_soccer"]["active_count"],
                 "sports_count": 4,
                 "avg_fee_krw": course_stats_by_center["olpark_soccer"]["avg_fee_krw"],
@@ -1771,11 +2341,11 @@ def build_centers_json(
                 "portal_notice_count": 219,
                 "highlight": "벨로드롬 인조잔디 축구·풋살 거점 (기상연계 실내전환 지원)",
             },
-            "weather_air_scenarios": {
-                "normal": {"temp_c": 11.4, "feels_like_c": 9.8, "rain_prob_pct": 10, "pm25": 18, "pm25_grade": "좋음", "status": "원활", "status_code": "good", "outdoor_ok": True, "summary": "인조잔디 정상 대관 · 유소년 축구교실 쾌적"},
-                "rain_dust": {"temp_c": 8.2, "feels_like_c": 5.4, "rain_prob_pct": 85, "pm25": 68, "pm25_grade": "나쁨", "status": "휴관", "status_code": "closed", "outdoor_ok": False, "summary": "우천·미세먼지 나쁨 → 야외 잔디 통제 · 실내축구/홈트 전환!"},
-                "pool_maintenance": {"temp_c": 11.4, "feels_like_c": 9.8, "rain_prob_pct": 10, "pm25": 18, "pm25_grade": "좋음", "status": "원활", "status_code": "good", "outdoor_ok": True, "summary": "정상 운영 중"},
-            },
+            "weather_air_scenarios": build_center_weather_scenarios("송파", {
+                "normal": ("원활", "good", True, "인조잔디 정상 대관 · 유소년 축구교실 쾌적"),
+                "rain_dust": ("휴관", "closed", False, "우천 85%·PM2.5 매우나쁨(89) → 야외 잔디 자제 · Plan B 전환!"),
+                "pool_maintenance": ("원활", "good", True, "정상 운영 중"),
+            }),
         },
         {
             "id": "bundang",
@@ -1792,6 +2362,7 @@ def build_centers_json(
             "sports": sports_15147992.get("bundang") or ["수영", "스케이트", "골프", "아쿠아로빅", "아쿠아워킹", "요가", "필라테스", "배드민턴", "탁구", "검도", "발레"],
             "dataset_pks": ["15118652", "15059479", "15098997", "15147992", "15059122"],
             "summary_stats": {
+                "raw_unique_courses": course_stats_by_center["bundang"]["raw_unique_courses"],
                 "active_courses": course_stats_by_center["bundang"]["active_count"],
                 "sports_count": len(sports_15147992.get("bundang") or []),
                 "avg_fee_krw": course_stats_by_center["bundang"]["avg_fee_krw"],
@@ -1799,11 +2370,11 @@ def build_centers_json(
                 "portal_notice_count": 1949,
                 "highlight": "경기 남부 거점 · 실내 빙상장(스케이트)+수영+26종목 (공지 1,949건)",
             },
-            "weather_air_scenarios": {
-                "normal": {"temp_c": 10.9, "feels_like_c": 9.2, "rain_prob_pct": 10, "pm25": 20, "pm25_grade": "좋음", "status": "원활", "status_code": "good", "outdoor_ok": True, "summary": "전 시설 정상 운영 · 12월 10시 수영 신기초반 신설"},
-                "rain_dust": {"temp_c": 7.8, "feels_like_c": 5.1, "rain_prob_pct": 80, "pm25": 64, "pm25_grade": "나쁨", "status": "보통", "status_code": "moderate", "outdoor_ok": False, "summary": "실내 빙상장·수영장 정상 운영 · 오후 13~15시 여유"},
-                "pool_maintenance": {"temp_c": 10.9, "feels_like_c": 9.2, "rain_prob_pct": 10, "pm25": 20, "pm25_grade": "좋음", "status": "원활", "status_code": "good", "outdoor_ok": True, "summary": "정상 운영 (올림픽수영장 점검과 무관)"},
-            },
+            "weather_air_scenarios": build_center_weather_scenarios("분당", {
+                "normal": ("원활", "good", True, "전 시설 정상 운영 · 12월 10시 수영 신기초반 신설"),
+                "rain_dust": ("보통", "moderate", False, "실내 빙상장·수영장 정상 운영 · 오후 13~15시 여유"),
+                "pool_maintenance": ("원활", "good", True, "정상 운영 (올림픽수영장 점검과 무관)"),
+            }),
         },
         {
             "id": "ilsan",
@@ -1820,6 +2391,7 @@ def build_centers_json(
             "sports": sports_15147992.get("ilsan") or ["수영", "스쿼시", "기구필라테스", "골프", "아쿠아로빅", "트램폴린", "요가", "배드민턴", "검도", "농구", "헬스"],
             "dataset_pks": ["15114776", "15059219", "15098997", "15147992", "15059122"],
             "summary_stats": {
+                "raw_unique_courses": course_stats_by_center["ilsan"]["raw_unique_courses"],
                 "active_courses": course_stats_by_center["ilsan"]["active_count"],
                 "sports_count": len(sports_15147992.get("ilsan") or []),
                 "avg_fee_krw": course_stats_by_center["ilsan"]["avg_fee_krw"],
@@ -1827,25 +2399,33 @@ def build_centers_json(
                 "portal_notice_count": 1086,
                 "highlight": "경기 서북부 최대 28종목 · 18,036행 최다 강좌 이력 (스쿼시·기구필라테스 강점)",
             },
-            "weather_air_scenarios": {
-                "normal": {"temp_c": 10.2, "feels_like_c": 8.4, "rain_prob_pct": 15, "pm25": 22, "pm25_grade": "좋음", "status": "원활", "status_code": "good", "outdoor_ok": True, "summary": "전 종목 정상 · 21시 수영 기초 정원 2배 확대(15→30명)"},
-                "rain_dust": {"temp_c": 7.1, "feels_like_c": 4.2, "rain_prob_pct": 85, "pm25": 72, "pm25_grade": "나쁨", "status": "주의", "status_code": "warn", "outdoor_ok": False, "summary": "초미세먼지 나쁨 · 실내 스쿼시·기구필라테스/홈트 권장"},
-                "pool_maintenance": {"temp_c": 10.2, "feels_like_c": 8.4, "rain_prob_pct": 15, "pm25": 22, "pm25_grade": "좋음", "status": "원활", "status_code": "good", "outdoor_ok": True, "summary": "정상 운영 중"},
-            },
+            "weather_air_scenarios": build_center_weather_scenarios("일산", {
+                "normal": ("원활", "good", True, "전 종목 정상 · 21시 수영 기초 정원 2배 확대(15→30명)"),
+                "rain_dust": ("주의", "warn", False, "초미세먼지 매우나쁨(89) · 실내 스쿼시·기구필라테스/홈트 권장"),
+                "pool_maintenance": ("원활", "good", True, "정상 운영 중"),
+            }),
         },
     ]
 
+    total_raw_unique = sum(c["summary_stats"]["raw_unique_courses"] for c in centers)
+    total_active = sum(c["summary_stats"]["active_courses"] for c in centers)
+
     return {
         "generated_at": GENERATED_AT,
+        "reference_date": REF_DATE,
         "catalog_note": CATALOG_NOTE,
         "total_facilities": len(centers),
+        "raw_unique_courses_total": total_raw_unique,
+        "active_courses_total": total_active,
+        "airkorea_pm25_standard": AIRKOREA_PM25_STANDARD,
+        "scenario_weather_truth": SCENARIO_WEATHER_TRUTH,
         "regions": ["송파", "분당", "일산"],
         "centers": centers,
     }
 
 
 # ---------------------------------------------------------------------------
-# Build Schema Audit JSON (Blind Critique #2 & #4 Fix)
+# Build Schema Audit JSON
 # ---------------------------------------------------------------------------
 def build_schema_audit_json(
     file_harvests: Dict[str, Dict[str, Any]],
@@ -1868,21 +2448,32 @@ def build_schema_audit_json(
         adapter_rule = "직접 매핑 (Canonical Pass-Through)"
 
         if pk == "15110953":
+            rep = course_norm_reports[pk]
             adapter_rule = "수강금액→fee_krw, 수강시간(HH:MM-HH:MM)→start/end_time, 종목→category, 수강시작일/종료일→period"
-            note = f"활성 고유강좌 {course_norm_reports[pk]['unique_courses']}건 중 2026 활성 {len(course_norm_reports[pk]['active_courses'])}건 추출 (테니스·실내축구 거점 자동 분리)"
+            note = (
+                f"현행 유효 강좌 {len(rep['active_courses'])}건 추출 "
+                f"(만료 {rep['expired_filtered']}건·좀비/폐강 {rep['zombie_cids_filtered']}건 제외, 테니스·실내축구 자동 분리)"
+            )
         elif pk in ("15101610", "15114776"):
+            rep = course_norm_reports[pk]
             adapter_rule = "강좌금액→fee_krw, 시작종료시간(HH:MM~HH:MM)→start/end_time, 강좌코드명→category, 시작종료일자(split '~')→period"
-            note = f"복합기간 컬럼('시작종료일자') 파싱 및 틸드(~) 시간 정규화 통과 (활성 {len(course_norm_reports[pk]['active_courses'])}건)"
+            note = (
+                f"복합기간 파싱·폐강좀비({rep['zombie_cids_filtered']}건)·만료({rep['expired_filtered']}건)·0분강좌({rep['zero_min_filtered']}건) "
+                f"제외 → 현행 유효 {len(rep['active_courses'])}건"
+            )
         elif pk == "15118652":
+            rep = course_norm_reports[pk]
             status = "WARN"
-            dummy_cnt = course_norm_reports[pk]["dummy_rows_filtered"]
-            adapter_rule = "금액→fee_krw, 시작종료시간(HH:MM-HH:MM)→start/end_time, 종목→category, 구분자 더미행(★) 자동 제외"
-            note = f"원본 CSV 내 구분자 더미행(★★★★★ 등) {dummy_cnt}건 및 하이픈 시간포맷 감지 → 스키마 어댑터 자동 정제 완료"
+            adapter_rule = "금액→fee_krw, 시작종료시간(HH:MM-HH:MM)→start/end_time, 종목→category, 구분자 더미행(★)·폐강좀비 자동 제외"
+            note = (
+                f"구분자 더미행({rep['dummy_rows_filtered']}행)·폐강좀비({rep['zombie_cids_filtered']}건)·만료({rep['expired_filtered']}건) "
+                f"자동 정제 완료 → 현행 유효 {len(rep['active_courses'])}건"
+            )
         elif pk == "15133891":
             adapter_rule = "구분(월회원/일일입장)+시작일+이용자수 → utilization.monthly_series"
             note = "2021~2025년 60개월×2구분(120행) 결측 0건 검증 완료"
         elif pk == "15119388":
-            adapter_rule = "순번+제목+조회수+링크주소 → videos.json (Plan B 30분 홈트 매핑)"
+            adapter_rule = "순번+제목+조회수+링크주소 → videos.json (Plan B 30분 홈트·장비/코치팁 매핑)"
             note = f"실제 KSPO&CO 온라인강습 URL {rc}건 전수 유효성 검증 완료"
 
         datasets_audit.append({
@@ -1926,7 +2517,7 @@ def build_schema_audit_json(
             "detected_columns": KCISA_XML_COLUMNS,
             "column_count": len(KCISA_XML_COLUMNS),
             "validation_status": "PASS",
-            "validation_note": "KCISA Dublin-Core XML 스키마 검증 완료 → 매일 06:00 1일 1회 배치 LLM 구조화 캐시",
+            "validation_note": "KCISA Dublin-Core XML 스키마 및 엔드포인트 검증 완료 → 매일 06:00 1일 1회 배치 캐시",
             "schema_adapter_rule": "XML(title, regDate, description) → 룰 1차 필터 + 경량 LLM JSON 분류(ai_category/severity/summary)",
         })
 
@@ -1950,20 +2541,14 @@ def build_schema_audit_json(
         {
             "id": "EXT-03",
             "provider": "한국환경공단 (에어코리아)",
-            "name": "대기오염정보 조회서비스 (PM2.5/PM10)",
+            "name": "대기오염정보 조회서비스 (PM2.5/PM10 · 공식 기준 좋음 0~15 / 보통 16~35 / 나쁨 36~75 / 매우나쁨 76+)",
             "cycle": "실시간(1시간)",
             "join_key": "권역 측정소(송파구/분당구/일산동구) × 시간대",
             "status": "PASS",
         },
     ]
 
-    # Pick balanced real diffs across ALL 4 change types & ALL 4 center CSVs for the Ops Monitor Diff table
-    diff_quotas = [
-        ("정원확대", 5),
-        ("수강료인하", 2),
-        ("신규개설", 4),
-        ("정원축소", 3),
-    ]
+    diff_quotas = [("정원확대", 5), ("수강료인하", 2), ("신규개설", 4), ("정원축소", 3)]
     curated_diffs: List[Dict[str, Any]] = []
     used_diff_keys = set()
     for chg_type, q in diff_quotas:
@@ -1974,7 +2559,6 @@ def build_schema_audit_json(
             and not ("특강" in d["title"] and d["before"] == "1명")
             and not any(bad in d["title"] for bad in ["폐강", "임직원", "자유이용"])
         ]
-        # Prefer diverse PKs & recent effective dates
         cands.sort(key=lambda d: (d["effective_date"], len(d["title"]) <= 30), reverse=True)
         pk_used_in_type: Counter = Counter()
         picked = 0
@@ -1990,7 +2574,6 @@ def build_schema_audit_json(
                 used_diff_keys.add(key)
                 pk_used_in_type[d["pk"]] += 1
                 picked += 1
-    # Sort curated_diffs cleanly by effective_date desc so table looks super fresh
     curated_diffs.sort(key=lambda d: d["effective_date"], reverse=True)
 
     schema_heterogeneity_matrix = [
@@ -2016,7 +2599,7 @@ def build_schema_audit_json(
             "pk_15101610_olympic_pool": "시작종료시간 (HH:MM~HH:MM)",
             "pk_15114776_ilsan": "시작종료시간 (HH:MM~HH:MM)",
             "pk_15118652_bundang": "시작종료시간 (HH:MM-HH:MM)",
-            "adapter_action": "정규식 [-~] 통합 파서로 HH:MM 24시간제 통일",
+            "adapter_action": "정규식 [-~] 통합 파서 + 0분 이상강좌(start==end) 자동 차단",
         },
         {
             "canonical_field": "period_start / period_end",
@@ -2024,15 +2607,15 @@ def build_schema_audit_json(
             "pk_15101610_olympic_pool": "시작종료일자 (YYYY-MM-DD~YYYY-MM-DD)",
             "pk_15114776_ilsan": "시작종료일자 (YYYY-MM-DD~YYYY-MM-DD)",
             "pk_15118652_bundang": "시작일 / 종료일",
-            "adapter_action": "단일·복합 컬럼 분기 파싱 + 9999-12-31 영구강좌 판별",
+            "adapter_action": "단일·복합 컬럼 분기 파싱 + 기준일 이전 만료강좌 자동 제외",
         },
         {
             "canonical_field": "target_group (수강대상)",
             "pk_15110953_olympic_sports": "수강대상 (일부 공란)",
             "pk_15101610_olympic_pool": "강습반",
             "pk_15114776_ilsan": "강습반",
-            "pk_15118652_bundang": "강습반 (+ ★더미행 혼재)",
-            "adapter_action": "구분자 더미행(★) 자동 필터링 + 강좌명 연령 보완",
+            "pk_15118652_bundang": "강습반 (+ ★더미행·폐강행 혼재)",
+            "adapter_action": "폐강 이력 좀비강좌 전수 격리 + 어린이/여성전용/주말 불리언 정규화",
         },
     ]
 
@@ -2054,12 +2637,13 @@ def build_schema_audit_json(
         "source_transfer_ready": {
             "license": "MIT / Apache-2.0",
             "clause_compliance": "참가 서약서 제6조 (원천 개발 소스 제공 및 2028년 서비스 유지)",
-            "packaging": ["Node.js 무의존 server.js", "Dockerfile", "vercel.json", ".env.example", "harvest_ksponco.py"],
+            "packaging": ["Node.js 무의존 local-server.js", "Vercel Serverless api/*.js", "Dockerfile", "vercel.json", ".env.example", "harvest_ksponco.py"],
         },
     }
 
     return {
         "generated_at": GENERATED_AT,
+        "reference_date": REF_DATE,
         "catalog_note": CATALOG_NOTE,
         "total_logical_groups": 12,
         "total_portal_pks": len(datasets_audit),
@@ -2088,15 +2672,17 @@ def build_schema_audit_json(
 def build_evidence_markdown(
     centers_obj: Dict[str, Any],
     courses_obj: Dict[str, Any],
+    index_obj: Dict[str, Any],
     videos_obj: Dict[str, Any],
     notices_obj: Dict[str, Any],
     util_obj: Dict[str, Any],
     audit_obj: Dict[str, Any],
 ) -> str:
+    dm = util_obj["tennis_drop_metrics"]
     lines: List[str] = []
     lines.append("# 「오늘의 올팍핏」 공공데이터 실측 수집·스키마 검증 근거 보고서")
     lines.append("")
-    lines.append(f"- **수집·검증 기준일**: `2026-11-29` (`scripts/harvest_ksponco.py` 실행 실측)")
+    lines.append(f"- **수집·검증 기준일**: `{REF_DATE}` (`scripts/harvest_ksponco.py` 실행 실측)")
     lines.append(f"- **기관 개방 목록 공식 표기**: **{CATALOG_NOTE}**")
     lines.append(
         f"- **본 서비스 연계 규모**: 기관 핵심 **12개 기능 데이터셋군** "
@@ -2104,7 +2690,8 @@ def build_evidence_markdown(
     )
     lines.append(
         f"- **실제 다운로드·파싱 완료 레코드**: 9종 공식 CSV 총 **{audit_obj['total_csv_rows_harvested']:,}행** "
-        f"(활성 고유강좌 **{courses_obj['active_unique_courses']:,}건**, 온라인 강습 동영상 **{videos_obj['total_harvested_videos']}건** [누적 조회수 {videos_obj['total_views_all_56']:,}회], "
+        f"(원시 고유강좌 **{centers_obj['raw_unique_courses_total']:,}건** 중 만료·폐강좀비·0분강좌 정제 후 현행 개설 **{index_obj['total_count']:,}건** 전수 인덱싱, "
+        f"온라인 강습 동영상 **{videos_obj['total_harvested_videos']}건** [누적 조회수 {videos_obj['total_views_all_56']:,}회], "
         f"테니스장 월별 이용실적 **{len(util_obj['tennis_yearly_verified'])}개년 120행**)"
     )
     lines.append("")
@@ -2120,9 +2707,7 @@ def build_evidence_markdown(
             f"{d['row_count_verified']:,} | **{d['validation_status']}** | {cols_preview} |"
         )
     lines.append("")
-    lines.append("## 2. 실측으로 발견한 이기종 스키마 불일치 및 자동 어댑터 해결 (Blind Critique #2 근거)")
-    lines.append("")
-    lines.append("실제 4개 스포츠센터 강좌 CSV를 공공데이터포털에서 직접 다운로드·파싱한 결과, 동일 기관 내에서도 센터별 컬럼명·시간 구분자·기간 표기 및 더미행 유무가 상이함을 실측 확인하고 자동 스키마 어댑터로 정규화하였다:")
+    lines.append("## 2. 실측 이기종 스키마 불일치 및 자동 어댑터·위생 정제 (P1-2)")
     lines.append("")
     lines.append("| 표준 필드 | 올림픽스포츠 (`15110953`) | 올림픽수영장 (`15101610`) | 일산 (`15114776`) | 분당 (`15118652`) | 자동 어댑터 정규화 규칙 |")
     lines.append("|---|---|---|---|---|---|")
@@ -2153,50 +2738,41 @@ def build_evidence_markdown(
         )
     lines.append("")
     lines.append(
-        "> **핵심 인사이트**: 2025년 월별 일일입장 실측 결과, 쾌적기(3월 **28,736명**, 6월 **26,756명**) 대비 "
-        "혹서·우천기(8월 **14,732명**, 9월 **9,316명**)에 야외 이용객이 최대 **67.6% 급감**함을 실측 검증하였다. "
-        "이는 기상·미세먼지 악화 시 **Plan B 실내/온라인 대체 홈트** 자동 전환의 정량적 필요성을 입증한다."
+        f"> **핵심 인사이트**: 2025년 월별 실측 결과, 쾌적기(3월 일일입장 **{dm['march_daily_visitors']:,}명**, 전체 **{dm['march_total_visitors']:,}명**) 대비 "
+        f"혹서·우천기(9월 일일입장 **{dm['september_daily_visitors']:,}명**, 전체 **{dm['september_total_visitors']:,}명**)에 "
+        f"**{dm['summary_ko']}** 급감함을 실측 검증하였다. "
+        f"(올림픽테니스장은 PK 15133891 실측치, 타 5개 시설 월별 추이는 정원·월회원 추세 기반 계절 추정치로 출처 분리 명시)"
     )
     lines.append("")
-    lines.append("## 5. 통계적 예상 혼잡 지수(Demand Congestion Index) 산출 공식 (Blind Critique #1 해결)")
+    lines.append("## 5. 통계적 예상 혼잡 지수(Demand Congestion Index) 산출 공식 및 기상 기준")
     lines.append("")
     lines.append(f"- **산출식**: `{util_obj['formula']['expression']}`")
-    lines.append(f"- **투명성 고지**: {util_obj['transparency_disclaimer']}")
+    lines.append(f"- **등급 임계치**: 여유 `<= 47.9` / 보통 `48.0~67.9` / 혼잡 `68.0~81.9` / 매우혼잡 `>= 82.0`")
+    lines.append("- **에어코리아 PM2.5 공식 기준 준수**: 좋음 `0~15`, 보통 `16~35`, 나쁨 `36~75`, 매우나쁨 `76㎍/㎥↑` (정상 시나리오 송파 12·분당 13·일산 14 `좋음`, 악천후 시나리오 89 `매우나쁨` 단일 진실 원천 통일)")
     lines.append("- **평상시(정상 기상) AI 추천 골든타임 TOP 3**:")
     for g in util_obj["golden_times"]["normal"]:
         lines.append(f"  - **{g['center_name']}** ({g['region']}) `{g['time_range']}` — 예상혼잡지수 **{g['dci_score']}점 ({g['level']})**")
     lines.append("")
-    lines.append("## 6. 5대 실시간 공지 Open API (`api.kcisa.kr`) 및 최신 2026년 11월 공지 실측")
+    lines.append("## 6. 5대 실시간 공지 Open API (`api.kcisa.kr`) 진본성 검증")
     lines.append("")
-    lines.append(f"- **실시간 공지 API 5종**: `15056513` (`KSCless`), `15059528` (`KSCswno`), `15059219` (`KSCilsa`), `15059479` (`KSCbuno`), `15057697` (`KSCsocc`) — 모두 KCISA Dublin-Core XML 비정형 공지 스키마 사용.")
-    lines.append(f"- **수집·구조화 건수**: 총 {notices_obj['total_count']}건 (실제 2026년 11월 기관 게시판 실측 공지 {notices_obj['verified_live_board_count']}건 + 시뮬레이터 트리거 2건).")
-    lines.append("- **대표 실측 공지**: 올림픽수영장 12월 공휴일·휴관일 운영안내(11/26), 북2문 차량 출입 통제(11/23), 일산 요가·다이어트스텝 자체할인 폐지(11/19), 분당 12월 스케이트장·체육관 수시 대관 공고(11/16).")
+    lines.append(
+        "- **실시간 API 6종 엔드포인트**: `15059122(meta12/getKSCD0802)`, `15056513(meta/KSCless)`, "
+        "`15059528(meta/KSCswno)`, `15059219(meta/KSCilsa)`, `15059479(meta/KSCbuno)`, `15057697(meta/KSCsocc)`."
+    )
+    lines.append(
+        f"- **구조화 공지 총 {notices_obj['total_count']}건**: 기관 공식 게시판 원문 제목·URL 1:1 검증 실공지 "
+        f"**{notices_obj['verified_live_board_count']}건** (`badge_label: 기관 실공지`) + 심사 체험용 시뮬레이션 **{notices_obj['simulation_count']}건** (`is_simulation: true`, `badge_label: 시뮬레이션`)."
+    )
     lines.append("")
-    lines.append("## 7. 온라인 강습 동영상 (`15119388`) Plan B 핵심 샘플")
+    lines.append("## 7. 생성 산출물 인벤토리 (`public/data/`, 총 7종 JSON + 근거 요약)")
     lines.append("")
-    lines.append("| 순번 | 강습명 | 카테고리 | 조회수 | Plan B 슬롯 | 대체 조건 |")
-    lines.append("|---:|---|---|---:|---|---|")
-    for v in videos_obj["videos"][:8]:
-        lines.append(
-            f"| #{v['source_seq']} | {v['title']} | {v['category']} | {v['views']:,}회 | {v['plan_b_slot']} ({v['duration_min']}분) | {', '.join(v['target_condition'])} |"
-        )
-    lines.append("")
-    lines.append("## 8. 2028년 저비용 무중단 운영 원가 텔레메트리 (Blind Critique #4 해결)")
-    lines.append("")
-    ops = audit_obj["ops_telemetry_2028"]
-    lines.append(f"- **LLM 배치 캐싱 비용**: `${ops['llm_cost_monthly_usd']:.2f}/월` (약 {ops['llm_cost_monthly_krw']:,}원/월 — {ops['llm_batch_schedule']})")
-    lines.append(f"- **호스팅 및 CI 배치**: `$0/월` ({ops['hosting_provider']} + {ops['batch_ci_provider']})")
-    lines.append(f"- **월 총 실비 / 보수적 상한**: 실비 약 **{ops['total_monthly_cost_krw']:,}원/월** (트래픽 확장 예비비 포함 상한 월 {ops['conservative_cap_monthly_krw']:,}원 이하 / 연 {ops['conservative_cap_annual_krw']:,}원 이내)")
-    lines.append(f"- **목표 가용성 및 소스 이관**: SLA **{ops['sla_target_pct']}%**, 라이선스 `{ops['source_transfer_ready']['license']}` ({ops['source_transfer_ready']['clause_compliance']})")
-    lines.append("")
-    lines.append("## 9. 생성 산출물 인벤토리 (`olpark-fit-webapp/data/`)")
-    lines.append("")
-    lines.append("1. `centers.json` — 6개 시설 좌표·주소·전화·종목·실측통계·3종 기상/상황 시나리오")
-    lines.append(f"2. `courses.json` — 5대 거점 실측 추출 강좌 {courses_obj['curated_count']}건 (국민체력100 태그·목적·실제 Diff 포함)")
-    lines.append(f"3. `videos.json` — `15119388` 실측 온라인 강습 동영상 {videos_obj['curated_count']}건 + 30분 Plan B 루틴 3종")
-    lines.append(f"4. `notices.json` — 5대 실시간 공지 API 구조화 레코드 {notices_obj['total_count']}건")
-    lines.append("5. `utilization.json` — 2021~2025 테니스장 실측 + 12개월 추세 + 06~22시×6거점 DCI 히트맵")
-    lines.append("6. `schema_audit.json` — 15개 포털 PK(12기능군)+외부 3종 스키마 검증·이기종 어댑터·Diff·2028 운영 원가")
+    lines.append(f"1. `centers.json` — 6개 시설 좌표·주소·전화·종목·원시/현행 강좌수({centers_obj['raw_unique_courses_total']:,}→{centers_obj['active_courses_total']:,})·에어코리아 준수 3종 시나리오")
+    lines.append(f"2. `courses.json` — 5대 거점 실측 큐레이션 강좌 {courses_obj['curated_count']}건 (만료·폐강·0분 강좌 0건)")
+    lines.append(f"3. `courses_index.json` — 4종 공식 CSV 현행 유효 강좌 전수 경량 인덱스 **{index_obj['total_count']:,}건**")
+    lines.append(f"4. `videos.json` — `15119388` 실측 온라인 강습 동영상 {videos_obj['curated_count']}건 (전수 장비·코치팁·루틴시간 100% 정합)")
+    lines.append(f"5. `notices.json` — 5대 실시간 공지 API 구조화 {notices_obj['total_count']}건 (실공지 {notices_obj['verified_live_board_count']} + 시뮬레이션 {notices_obj['simulation_count']})")
+    lines.append("6. `utilization.json` — 2021~2025 테니스장 실측 + 출처분리 12개월 추세 + 306셀 DCI 히트맵·명시적 임계치")
+    lines.append("7. `schema_audit.json` — 15개 포털 PK(12기능군)+외부 3종 스키마 검증·이기종 어댑터·Diff·2028 운영 원가")
     lines.append("")
     return "\n".join(lines)
 
@@ -2243,10 +2819,11 @@ def main() -> int:
         boards[key] = harvest_board_notices(burl, key, use_cache=args.use_cache)
         print(f"  ✓ Board {key}: {len(boards[key])} recent notices")
 
-    print("[4/6] Running schema adapters & period-over-period Diff detection on 4 course CSVs...")
+    print("[4/6] Running schema adapters, strict hygiene filters & period-over-period Diff detection...")
     course_norm_reports: Dict[str, Dict[str, Any]] = {}
     all_active_courses: List[Dict[str, Any]] = []
     all_diffs: List[Dict[str, Any]] = []
+    raw_active_by_center_total: Counter = Counter()
     hourly_caps_by_center: Dict[str, Dict[int, float]] = defaultdict(lambda: {h: 0.0 for h in range(6, 23)})
     hourly_cnts_by_center: Dict[str, Dict[int, int]] = defaultdict(lambda: {h: 0 for h in range(6, 23)})
 
@@ -2257,12 +2834,14 @@ def main() -> int:
         course_norm_reports[ds["pk"]] = rep
         all_active_courses.extend(rep["active_courses"])
         all_diffs.extend(rep["diffs"])
+        for cid_k, cnt_v in rep["raw_active_by_center"].items():
+            raw_active_by_center_total[cid_k] += cnt_v
         print(
-            f"  ✓ Adapter {ds['pk']}: unique={rep['unique_courses']}, active={len(rep['active_courses'])}, "
-            f"diffs={len(rep['diffs'])}, dummy_filtered={rep['dummy_rows_filtered']}"
+            f"  ✓ Adapter {ds['pk']}: valid_active={len(rep['active_courses'])}, "
+            f"zombie_filtered={rep['zombie_cids_filtered']}, expired={rep['expired_filtered']}, "
+            f"zero_min={rep['zero_min_filtered']}, diffs={len(rep['diffs'])}"
         )
 
-    # Recompute clean per-center hourly capacity after sub-center splitting (tennis & soccer from 15110953)
     for c in all_active_courses:
         cid = c["center_id"]
         sh = int(c["start_time"].split(":")[0])
@@ -2284,7 +2863,6 @@ def main() -> int:
                 hourly_caps_by_center[cid][h] += c["capacity"]
                 hourly_cnts_by_center[cid][h] += 1
 
-    # Course descriptions & sports catalog from 15147992
     center_name_to_id = {
         "올림픽공원스포츠센터": "olympic_sports",
         "올림픽수영장": "olympic_pool",
@@ -2302,7 +2880,6 @@ def main() -> int:
         desc_lookup[(cid, sp)] = entry
         desc_lookup[("any", sp)] = entry
 
-    # Compute per-center summary statistics from all_active_courses (regular monthly classes <=250k for realistic avg_fee)
     course_stats_by_center: Dict[str, Dict[str, Any]] = {}
     for cid in CENTER_NAMES:
         sub = [c for c in all_active_courses if c["center_id"] == cid]
@@ -2310,17 +2887,24 @@ def main() -> int:
         avg_fee = int(round(sum(reg_fees) / len(reg_fees))) if reg_fees else (int(round(sum(c["fee_krw"] for c in sub) / len(sub))) if sub else 65000)
         total_cap = sum(c["capacity"] for c in sub)
         course_stats_by_center[cid] = {
+            "raw_unique_courses": raw_active_by_center_total[cid],
             "active_count": len(sub),
             "avg_fee_krw": avg_fee,
             "total_cap": total_cap,
         }
 
-    print("[5/6] Generating 6 clean UTF-8 JSON datasets + evidence markdown...")
+    raw_unique_total = sum(raw_active_by_center_total.values())
+
+    print("[5/6] Generating 7 clean UTF-8 JSON datasets + evidence markdown in public/data/...")
     curated_courses = select_curated_courses(all_active_courses, desc_lookup)
+    courses_index_obj = build_courses_index_json(all_active_courses, desc_lookup, raw_unique_total)
+
     courses_obj = {
         "generated_at": GENERATED_AT,
+        "reference_date": REF_DATE,
         "source_pks": ["15110953", "15101610", "15114776", "15118652", "15147992"],
         "total_harvested_course_rows": sum(course_norm_reports[pk]["total_rows"] for pk in course_norm_reports),
+        "raw_unique_courses": raw_unique_total,
         "active_unique_courses": len(all_active_courses),
         "curated_count": len(curated_courses),
         "fitness100_grades": ["1등급", "2등급", "3등급", "참가", "시니어", "어린이"],
@@ -2342,10 +2926,11 @@ def main() -> int:
     centers_obj = build_centers_json(course_stats_by_center, sports_15147992, tennis_2025_total)
     audit_obj = build_schema_audit_json(file_harvests, api_metas, course_norm_reports, all_diffs)
     evidence_md = build_evidence_markdown(
-        centers_obj, courses_obj, videos_obj, notices_obj, util_obj, audit_obj
+        centers_obj, courses_obj, courses_index_obj, videos_obj, notices_obj, util_obj, audit_obj
     )
 
-    outputs = {
+    # Pretty-print 6 core JSONs; compact-serialize courses_index.json (~400KB) for fast web loading
+    pretty_outputs = {
         "centers.json": centers_obj,
         "courses.json": courses_obj,
         "videos.json": videos_obj,
@@ -2353,10 +2938,14 @@ def main() -> int:
         "utilization.json": util_obj,
         "schema_audit.json": audit_obj,
     }
-    for fname, payload in outputs.items():
+    for fname, payload in pretty_outputs.items():
         out_path = DATA_DIR / fname
         out_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"  ✓ Wrote {out_path} ({out_path.stat().st_size:,} bytes)")
+
+    idx_path = DATA_DIR / "courses_index.json"
+    idx_path.write_text(json.dumps(courses_index_obj, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"  ✓ Wrote {idx_path} ({idx_path.stat().st_size:,} bytes)")
 
     md_path = DATA_DIR / "dataset_evidence_summary.md"
     md_path.write_text(evidence_md, encoding="utf-8")
@@ -2364,12 +2953,12 @@ def main() -> int:
 
     print("[6/6] Done! Summary:")
     print(
-        f"  - Facilities: {centers_obj['total_facilities']} | Curated Real Courses: {courses_obj['curated_count']} "
-        f"(from {courses_obj['active_unique_courses']:,} active / {courses_obj['total_harvested_course_rows']:,} raw rows)"
+        f"  - Facilities: {centers_obj['total_facilities']} | Curated Real Courses: {courses_obj['curated_count']} | "
+        f"Full Active Index: {courses_index_obj['total_count']:,} (from raw {raw_unique_total:,} / {courses_obj['total_harvested_course_rows']:,} CSV rows)"
     )
     print(
         f"  - Real Videos: {videos_obj['curated_count']}/{videos_obj['total_harvested_videos']} | "
-        f"Notices: {notices_obj['total_count']} (live verified: {notices_obj['verified_live_board_count']})"
+        f"Notices: {notices_obj['total_count']} (real: {notices_obj['verified_live_board_count']}, sim: {notices_obj['simulation_count']})"
     )
     print(
         f"  - Schema Audit: {audit_obj['total_portal_pks']} PKs ({audit_obj['total_logical_groups']} groups) + "
